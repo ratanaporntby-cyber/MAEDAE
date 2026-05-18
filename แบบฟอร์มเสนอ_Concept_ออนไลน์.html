@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบฟอร์มเสนอ Concept — เซ็นออนไลน์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1a2e;
+    --ink-mid: #3d3d5c;
+    --ink-light: #8888aa;
+    --rule: #dddde8;
+    --surface: #f7f7fb;
+    --white: #ffffff;
+    --accent: #2d5be3;
+    --accent-soft: #e8eeff;
+    --accent-mid: #6b8ef0;
+    --success: #14a085;
+    --success-soft: #e1f5f1;
+    --warn: #d97706;
+    --warn-soft: #fef3e2;
+    --danger: #dc2626;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(45,91,227,0.07), 0 4px 20px rgba(45,91,227,0.05);
+  }
+
+  body {
+    font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.7;
+    padding: 0;
+  }
+
+  .page-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--rule);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  }
+
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: white; font-weight: 600; font-size: 13px; letter-spacing: -0.5px;
+  }
+
+  .page-header h1 { font-size: 15px; font-weight: 500; color: var(--ink); }
+  .page-header .sub { font-size: 12px; color: var(--ink-light); }
+
+  .status-pill {
+    margin-left: auto;
+    background: var(--warn-soft);
+    color: var(--warn);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid #f6d88a;
+  }
+
+  .main { max-width: 860px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  .doc-title-block {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    padding: 28px 32px 24px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .doc-title-block .eyebrow {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .doc-title-block h2 {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .doc-title-block .sub-title {
+    font-size: 13px;
+    color: var(--ink-light);
+  }
+
+  .type-select-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .type-btn {
+    flex: 1;
+    border: 1.5px solid var(--rule);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .type-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .type-btn .icon-circle {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    flex-shrink: 0;
+  }
+
+  .section {
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 14px 24px;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+  }
+
+  .section-number {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section-header h3 {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .section-body { padding: 20px 24px; }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .field-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-grid.cols-1 { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.span-2 { grid-column: span 2; }
+  .field.span-3 { grid-column: span 3; }
+
+  label {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    font-family: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--white);
+    border: 1.5px solid var(--rule);
+    border-radius: 7px;
+    padding: 8px 12px;
+    width: 100%;
+    transition: border-color 0.15s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(45,91,227,0.1);
+  }
+
+  textarea { resize: vertical; min-height: 72px; }
+
+  .radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .radio-opt {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--ink-mid);
+    cursor: pointer;
+    padding: 6px 12px;
+    border: 1.5px solid var(--rule);
+    border-radius: 6px;
+    transition: all 0.12s;
+  }
+
+  .radio-opt:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .radio-opt input { accent-color: var(--accent); }
+
+  .divider { border: none; border-top: 1px solid var(--rule); margin: 16px 0; }
+
+  .cost-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+    align-items: end;
+  }
+
+  .cost-item {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: end;
+  }
+
+  .cost-item .name-field { display: flex; flex-direction: column; gap: 4px; }
+  .cost-item .amount-field { display: flex; flex-direction: column; gap: 4px; }
+
+  .baht-wrap { position: relative; }
+  .baht-wrap input { padding-right: 36px; }
+  .baht-label {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; color: var(--ink-light); pointer-events: none;
+  }
+
+  .approval-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-top: 4px;
+  }
+
+  .sign-card {
+    border: 1.5px solid var(--rule);
+    border-radius: 9px;
+    padding: 16px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+
+  .sign-card .role-tag {
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--ink-light);
+  }
+
+  .sign-card .person-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .sign-canvas-wrap {
+    background: var(--white);
+    border: 1.5px dashed var(--rule);
+    border-radius: 6px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sign-canvas-wrap canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .sign-canvas-wrap .placeholder {
+    font-size: 12px;
+    color: var(--ink-light);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .sign-btn-row { display: flex; gap: 6px; }
+
+  .btn-sm {
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1.5px solid var(--rule);
+    background: var(--white);
+    color: var(--ink-mid);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .btn-sm:hover { background: var(--surface); border-color: var(--ink-light); }
+
+  .btn-sm.primary {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .btn-sm.primary:hover { background: #2450cc; }
+
+  .sign-date { font-size: 11px; color: var(--ink-light); }
+
+  .result-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 4px;
+  }
+
+  .result-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 2px solid var(--rule);
+    background: var(--white);
+    color: var(--ink-mid);
+    transition: all 0.15s;
+  }
+
+  .result-btn.pass:hover, .result-btn.pass.active {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .result-btn.fail:hover, .result-btn.fail.active {
+    background: #fef2f2;
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .result-btn .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .gencode-field {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .gencode-field label {
+    font-size: 12px;
+    color: var(--ink-mid);
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+  }
+
+  .gencode-field input { max-width: 160px; }
+
+  .submit-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--rule);
+    padding: 14px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.07);
+  }
+
+  .submit-bar .info { font-size: 12px; color: var(--ink-light); }
+
+  .btn-submit {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 10px 28px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-submit:hover { background: #2450cc; transform: translateY(-1px); }
+
+  .competitor-row { display: flex; flex-direction: column; gap: 8px; }
+  .comp-item {
+    display: grid;
+    grid-template-columns: 36px 1fr 1fr 80px;
+    gap: 8px;
+    align-items: center;
+  }
+  .comp-num { font-size: 12px; color: var(--ink-light); font-weight: 500; }
+
+  .process-list { display: flex; flex-direction: column; gap: 6px; }
+  .process-item {
+    display: grid;
+    grid-template-columns: 28px 1fr 200px 120px;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface);
+    border-radius: 7px;
+    border: 1px solid var(--rule);
+  }
+  .proc-num {
+    width: 22px; height: 22px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .proc-label { font-size: 13px; color: var(--ink); }
+
+  .signed-badge {
+    display: none;
+    background: var(--success-soft);
+    color: var(--success);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #9fe8d0;
+  }
+
+  @media (max-width: 640px) {
+    .page-header { padding: 14px 16px; }
+    .main { padding: 16px 12px 80px; }
+    .field-grid, .field-grid.cols-3 { grid-template-columns: 1fr; }
+    .field.span-2, .field.span-3 { grid-column: span 1; }
+    .approval-flow { grid-template-columns: 1fr; }
+    .cost-row { grid-template-columns: 1fr; }
+    .comp-item { grid-template-columns: 28px 1fr; }
+    .process-item { grid-template-columns: 28px 1fr; }
+    .submit-bar { padding: 12px 16px; }
+    .type-select-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header class="page-header">
+  <div class="logo-mark">สนพ</div>
+  <div>
+    <div class="page-header h1">แบบฟอร์มเสนอ Concept — เพื่อพิจารณาการผลิต</div>
+    <div class="sub">ระบบเซ็นออนไลน์ · กรุณากรอกข้อมูลให้ครบถ้วนก่อนส่งอนุมัติ</div>
+  </div>
+  <div class="status-pill">⏳ รอการอนุมัติ</div>
+</header>
+
+<main class="main">
+
+  <!-- Title block -->
+  <div class="doc-title-block">
+    <div class="eyebrow">แบบฟอร์มเสนอหนังสือ</div>
+    <h2>ศัพท์อังกฤษ 6,500 คำในชีวิตประจำวัน</h2>
+    <div class="sub-title">THE COMPLETE ENGLISH VOCABULARY GUIDE FOR EVERYDAY CONVERSATIONS</div>
+
+    <div class="type-select-row">
+      <button class="type-btn active" onclick="setType(this)">
+        <div class="icon-circle">✓</div>
+        <div>
+          <div style="font-weight:500;">เสนอขอ Gencode</div>
+          <div style="font-size:11px;opacity:0.7;">(มีต้นฉบับแล้ว)</div>
+        </div>
+      </button>
+      <button class="type-btn" onclick="setType(this)">
+        <div class="icon-circle">○</div>
+        <div>
+          <div style="font-weight:500;">เสนอ Concept</div>
+          <div style="font-size:11px;opacity:0.7;">(ยังไม่มีต้นฉบับ)</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. ข้อมูลพื้นฐาน -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">1</div>
+      <h3>ข้อมูลพื้นฐาน</h3>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>บรรณาธิการ</label>
+          <input type="text" value="ปฏิภาณ กุลวพันธ์">
+        </div>
+        <div class="field">
+          <label>หมวดหนังสือ</label>
+          <input type="text" value="H02 ภาษาอังกฤษ">
+        </div>
+        <div class="field span-2">
+          <label>ชื่อหนังสือ</label>
+          <input type="text" value="ศัพท์อังกฤษ 6,500 คำในชีวิตประจำวัน (THE COMPLETE ENGLISH VOCABULARY GUIDE FOR EVERYDAY CONVERSATIONS)">
+        </div>
+        <div class="field">
+          <label>จำนวนหน้าต้นฉบับ</label>
+          <input type="number" value="500">
+        </div>
+        <div class="field">
+          <label>รูปแบบไฟล์ต้นฉบับ</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="file_type" value="pdf"> PDF</label>
+            <label class="radio-opt"><input type="radio" name="file_type" value="indesign"> InDesign</label>
+            <label class="radio-opt"><input type="radio" name="file_type" value="word" checked> Word</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>ประเภทหนังสือ</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="book_type" value="translate"> แปลจากต่างประเทศ</label>
+            <label class="radio-opt"><input type="radio" name="book_type" value="original" checked> นักเขียนแต่ง</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>กลุ่มลูกค้า</label>
+          <textarea style="min-height:56px;">ผู้เริ่มต้นเรียนภาษาอังกฤษ ระดับพื้นฐานถึงกลาง ไล่ตั้งแต่เด็กประถม มัธยม ไปจนถึงวัยทำงาน</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. รายละเอียดรูปเล่ม -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">2</div>
+      <h3>รายละเอียดรูปเล่ม</h3>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field">
+          <label>ขนาดหนังสือ</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="size" value="19x25"> 19×25.4 ซม</label>
+            <label class="radio-opt"><input type="radio" name="size" value="21x29"> 21×29.2 ซม</label>
+            <label class="radio-opt"><input type="radio" name="size" value="other" checked> อื่นๆ</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>ขนาดอื่นๆ (กว้าง × สูง)</label>
+          <input type="text" value="14.5 x 21 ซม" placeholder="ระบุขนาด">
+        </div>
+        <div class="field">
+          <label>สีปก</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="cover_color" value="4" checked> 4 สี</label>
+            <label class="radio-opt"><input type="radio" name="cover_color" value="5"> 5 สี (4+แพนโทน)</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>สีเนื้อใน</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="inner_color" value="4" checked> 4 สี</label>
+            <label class="radio-opt"><input type="radio" name="inner_color" value="2"> 2 สี</label>
+            <label class="radio-opt"><input type="radio" name="inner_color" value="1"> 1 สี</label>
+            <label class="radio-opt"><input type="radio" name="inner_color" value="bw"> ขาวดำ</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>ชื่อฟอนต์</label>
+          <input type="text" value="Cordia New">
+        </div>
+        <div class="field">
+          <label>ขนาดฟอนต์</label>
+          <input type="number" value="15">
+        </div>
+        <div class="field span-2">
+          <label>คอนเซ็ปต์การออกแบบเนื้อใน</label>
+          <textarea>ออกแบบให้ดูเฟรนด์ลีย์ มีภาพประกอบ แบ่งสัดส่วนสถานการณ์ต่าง ๆ ชัดเจน ดูสนุก ดูน่าอ่าน แต่ไม่ดูเด็กเกินไป</textarea>
+        </div>
+        <div class="field span-2">
+          <label>คอนเซ็ปต์การออกแบบปก</label>
+          <textarea>เน้นชื่อหนังสือ สื่อสารชัดเจน มีรูปภาพ มีสีสัน</textarea>
+        </div>
+        <div class="field">
+          <label>รายละเอียดการใช้ภาษา</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="lang_style" value="royal" checked> ตามราชบัณฑิต</label>
+            <label class="radio-opt"><input type="radio" name="lang_style" value="other"> อื่นๆ</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>จุดเด่น</label>
+          <textarea style="min-height:56px;">ถ่ายทอดแบบสนุก ๆ แฝงความรู้ มีสีสันและรูปภาพประกอบ อ่านแล้วสามารถนำไปใช้ได้ในสถานการณ์จริงหรือในการสอบ</textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ประมาณการต้นทุน -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">3</div>
+      <h3>ประมาณการต้นทุน (อ้างอิงตามค่ากลาง)</h3>
+    </div>
+    <div class="section-body">
+      <div class="cost-row">
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าตอบแทนนักเขียน / ชื่อ</label>
+            <input type="text" value="ปรารถนา วันมี">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="36000"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าตรวจลิขสิทธิ์ / ชื่อ</label>
+            <input type="text" value="ธนวัฒน์ จันทะวงศ์">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="6000"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าพิสูจน์อักษร / ชื่อ</label>
+            <input type="text" value="พิชามญชุ์ กุฬานุวัฒน์">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="18000"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าตรวจวิชาการ / ชื่อ</label>
+            <input type="text" value="จิระติกานต์ สงวนชีพ และ อินทิรา พุ่มแก้ว">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="34000"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าจัดรูปเล่ม / ชื่อ</label>
+            <input type="text" value="อนงค์นาฏ รัตนะ">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="24000"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าออกแบบปก / ชื่อ</label>
+            <input type="text" value="Honey Toast">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" value="3500"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าวาดภาพประกอบ / ชื่อ</label>
+            <input type="text" placeholder="ชื่อผู้วาด">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" placeholder="0"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+        <div class="cost-item">
+          <div class="name-field">
+            <label>ค่าบก.เล่ม / ชื่อ</label>
+            <input type="text" placeholder="ชื่อบรรณาธิการ">
+          </div>
+          <div class="amount-field">
+            <label>จำนวนเงิน (บาท)</label>
+            <div class="baht-wrap"><input type="number" placeholder="0"><span class="baht-label">฿</span></div>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="field-grid">
+        <div class="field">
+          <label>ลิขสิทธิ์</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="radio" name="copyright" value="unlimited" checked> ไม่มีกำหนดระยะเวลา</label>
+            <label class="radio-opt"><input type="radio" name="copyright" value="limited"> มีกำหนดระยะเวลา</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>บก.ประมาณการปิดต้นฉบับ</label>
+          <input type="month" value="2026-10">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. ข้อมูลการตลาด -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">4</div>
+      <h3>ข้อมูลด้านการตลาด</h3>
+    </div>
+    <div class="section-body">
+      <div class="field-grid">
+        <div class="field span-2">
+          <label>หนังสือเล่มนี้จัดอยู่ในกลุ่มใด</label>
+          <div class="radio-group">
+            <label class="radio-opt"><input type="checkbox" checked> เน้นความแตกต่างจากคู่แข่ง</label>
+            <label class="radio-opt"><input type="checkbox"> เน้นแข่งขันด้านราคา</label>
+            <label class="radio-opt"><input type="checkbox" checked> หนังสือคาดหวังจะขายดีมาก</label>
+            <label class="radio-opt"><input type="checkbox"> นักเขียนดัง</label>
+          </div>
+        </div>
+        <div class="field">
+          <label>คาดว่าจะขายได้ถึงวันที่</label>
+          <input type="date" value="2031-12-10">
+        </div>
+        <div class="field">
+          <label>ประมาณการจำนวนพิมพ์ (เล่ม)</label>
+          <input type="number" value="3500">
+        </div>
+        <div class="field">
+          <label>ประมาณการยอดขาย (เล่ม/เดือน ใน 1 ปีแรก)</label>
+          <input type="number" value="150">
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <label style="display:block;margin-bottom:10px;">ช่องทาง Social นักเขียน</label>
+      <div class="field-grid cols-3" style="margin-bottom:16px;">
+        <div class="field">
+          <label>ช่องทางที่ 1</label>
+          <input type="text" placeholder="ชื่อช่องทาง">
+        </div>
+        <div class="field span-2">
+          <label>ชื่อช่องหรือ Link</label>
+          <input type="text" placeholder="URL หรือ @username">
+        </div>
+        <div class="field">
+          <label>ช่องทางที่ 2</label>
+          <input type="text" placeholder="ชื่อช่องทาง">
+        </div>
+        <div class="field span-2">
+          <label>ชื่อช่องหรือ Link</label>
+          <input type="text" placeholder="URL หรือ @username">
+        </div>
+      </div>
+
+      <label style="display:block;margin-bottom:10px;">ช่องทางที่ต้องการให้โปรโมท</label>
+      <div class="radio-group" style="margin-bottom:16px;">
+        <label class="radio-opt"><input type="checkbox" checked> Facebook</label>
+        <label class="radio-opt"><input type="checkbox" checked> Twitter (X)</label>
+        <label class="radio-opt"><input type="checkbox" checked> TikTok</label>
+        <label class="radio-opt"><input type="checkbox"> Instagram</label>
+        <label class="radio-opt"><input type="checkbox"> YouTube</label>
+        <label class="radio-opt"><input type="checkbox"> LINE OA</label>
+      </div>
+
+      <hr class="divider">
+
+      <label style="display:block;margin-bottom:10px;">หนังสือคู่แข่ง</label>
+      <div class="competitor-row">
+        <div class="comp-item">
+          <div class="comp-num">1.</div>
+          <div class="field"><label>ชื่อหนังสือ</label><input type="text" value="ศัพท์อังกฤษ 6,000 คำ ไม่รู้...ไม่ได้"></div>
+          <div class="field"><label>Barcode / Link</label><input type="text" value="https://www.naiin.com/product/detail/91449"></div>
+          <div class="field"><label>ราคา (บาท)</label><input type="number" value="129"></div>
+        </div>
+        <div class="comp-item">
+          <div class="comp-num">2.</div>
+          <div class="field"><label>ชื่อหนังสือ</label><input type="text" value="10,000 ศัพท์อังกฤษ พิชิตการเรียน-สอบ-ใช้ในชีวิตประจำวัน"></div>
+          <div class="field"><label>Barcode / Link</label><input type="text" value="https://www.naiin.com/product/detail/522805"></div>
+          <div class="field"><label>ราคา (บาท)</label><input type="number" value="120"></div>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <label style="display:block;margin-bottom:10px;">คีย์เวิร์ดที่ให้ผู้อ่านค้นหา</label>
+      <div class="field-grid cols-3">
+        <div class="field"><label>คีย์เวิร์ด 1</label><input type="text" value="หนังสือคำศัพท์ภาษาอังกฤษ"></div>
+        <div class="field"><label>คีย์เวิร์ด 2</label><input type="text" value="หนังสือคำศัพท์"></div>
+        <div class="field"><label>คีย์เวิร์ด 3</label><input type="text" value="ท่องศัพท์ภาษาอังกฤษ"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. ผลการพิจารณา & ลงนาม -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-number">5</div>
+      <h3>ผลการพิจารณาและลงนามอนุมัติ</h3>
+    </div>
+    <div class="section-body">
+
+      <!-- ผู้อนุมัติ -->
+      <p style="font-size:12px;color:var(--ink-light);margin-bottom:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;">ผลการพิจารณา</p>
+      <div style="display:flex; gap:10px; align-items:center; margin-bottom:20px;">
+        <button class="result-btn pass" onclick="setResult(this,'pass')">
+          <span class="dot"></span> ผ่าน
+        </button>
+        <button class="result-btn fail" onclick="setResult(this,'fail')">
+          <span class="dot"></span> ไม่ผ่าน
+        </button>
+        <div class="field" style="flex:1; margin-left:8px;">
+          <label>เหตุผล (กรณีไม่ผ่าน)</label>
+          <input type="text" id="reason-field" placeholder="ระบุเหตุผล...">
+        </div>
+      </div>
+
+      <div class="gencode-field" style="margin-bottom:24px;">
+        <label>รหัส Gencode :</label>
+        <input type="text" id="gencode" placeholder="กรอก Gencode">
+      </div>
+
+      <p style="font-size:12px;color:var(--ink-light);margin-bottom:12px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;">ลงนามผู้เกี่ยวข้อง</p>
+      <div class="approval-flow">
+        <div class="sign-card" id="card-1">
+          <div class="role-tag">ผู้อนุมัติ</div>
+          <div class="person-name">กรภัทร์ สุทธิดารา</div>
+          <div class="sign-canvas-wrap">
+            <span class="placeholder" id="ph-1">วาดลายเซ็น</span>
+            <canvas id="sig-1" width="220" height="90"></canvas>
+          </div>
+          <div class="sign-btn-row">
+            <button class="btn-sm primary" onclick="startSign(1)">✏️ เซ็น</button>
+            <button class="btn-sm" onclick="clearSign(1)">ล้าง</button>
+          </div>
+          <div>
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--ink-mid);">วัน/เดือน/ปี</label>
+            <input type="date" id="date-1" style="margin-top:4px;">
+          </div>
+          <span class="signed-badge" id="badge-1">✓ เซ็นแล้ว</span>
+        </div>
+
+        <div class="sign-card" id="card-2">
+          <div class="role-tag">ตรวจต้นฉบับและลิขสิทธิ์</div>
+          <div class="person-name">ศักดิ์สิทธิ์ ถ้วยพุทธมนต์</div>
+          <div class="sign-canvas-wrap">
+            <span class="placeholder" id="ph-2">วาดลายเซ็น</span>
+            <canvas id="sig-2" width="220" height="90"></canvas>
+          </div>
+          <div class="sign-btn-row">
+            <button class="btn-sm primary" onclick="startSign(2)">✏️ เซ็น</button>
+            <button class="btn-sm" onclick="clearSign(2)">ล้าง</button>
+          </div>
+          <div>
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--ink-mid);">วัน/เดือน/ปี</label>
+            <input type="date" id="date-2" style="margin-top:4px;">
+          </div>
+          <div style="margin-top:4px;">
+            <div style="display:flex; gap:8px;">
+              <button class="result-btn pass" style="font-size:11px;padding:5px 10px;" onclick="setSubResult(this,'pass',2)"><span class="dot"></span> ผ่าน</button>
+              <button class="result-btn fail" style="font-size:11px;padding:5px 10px;" onclick="setSubResult(this,'fail',2)"><span class="dot"></span> ไม่ผ่าน</button>
+            </div>
+          </div>
+          <span class="signed-badge" id="badge-2">✓ เซ็นแล้ว</span>
+        </div>
+
+        <div class="sign-card" id="card-3">
+          <div class="role-tag">ผู้ดำเนินการ</div>
+          <div class="person-name">วรนุช จันทร</div>
+          <div class="sign-canvas-wrap">
+            <span class="placeholder" id="ph-3">วาดลายเซ็น</span>
+            <canvas id="sig-3" width="220" height="90"></canvas>
+          </div>
+          <div class="sign-btn-row">
+            <button class="btn-sm primary" onclick="startSign(3)">✏️ เซ็น</button>
+            <button class="btn-sm" onclick="clearSign(3)">ล้าง</button>
+          </div>
+          <div>
+            <label style="text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--ink-mid);">วัน/เดือน/ปี</label>
+            <input type="date" id="date-3" style="margin-top:4px;">
+          </div>
+          <span class="signed-badge" id="badge-3">✓ เซ็นแล้ว</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <!-- ขั้นตอนการดำเนินการ -->
+      <p style="font-size:12px;color:var(--ink-light);margin-bottom:12px;margin-top:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px;">ขั้นตอนการดำเนินการตรวจลิขสิทธิ์</p>
+      <div class="process-list">
+        <div class="process-item">
+          <div class="proc-num">1</div>
+          <div class="proc-label">รับต้นฉบับ (100%)</div>
+          <input type="text" value="ศักดิ์สิทธิ์ ถ้วยพุทธมนต์" placeholder="ผู้ดำเนินการ">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <input type="date" style="flex:1;">
+          </div>
+        </div>
+        <div class="process-item">
+          <div class="proc-num">2</div>
+          <div class="proc-label">ตรวจสอบหลักสูตร</div>
+          <input type="text" value="ศักดิ์สิทธิ์ ถ้วยพุทธมนต์" placeholder="ผู้ดำเนินการ">
+          <input type="date">
+        </div>
+        <div class="process-item">
+          <div class="proc-num">3</div>
+          <div class="proc-label">ตรวจ program Copyleaks (ทางเว็บ)</div>
+          <input type="text" value="วรนุช การสามารถ / ศักดิ์สิทธิ์ ถ้วยพุทธมนต์" placeholder="ผู้ดำเนินการ">
+          <input type="date">
+        </div>
+        <div class="process-item">
+          <div class="proc-num">4</div>
+          <div class="proc-label">ตรวจ Hard Copy (เปรียบเทียบหนังสือเล่ม)</div>
+          <input type="text" value="วรนุช การสามารถ / outsource" placeholder="ผู้ดำเนินการ">
+          <input type="date">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<div class="submit-bar">
+  <div class="info" id="submit-info">กรุณากรอกข้อมูลและลงนามให้ครบก่อนส่ง</div>
+  <button class="btn-submit" onclick="submitForm()">
+    <span>ส่งอนุมัติ</span>
+    <span>→</span>
+  </button>
+</div>
+
+<script>
+  function setType(btn) {
+    document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setResult(btn, type) {
+    document.querySelectorAll('.result-btn.pass, .result-btn.fail').forEach(b => {
+      if (!b.closest('.sign-card')) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+
+  function setSubResult(btn, type, id) {
+    const card = document.getElementById('card-' + id);
+    card.querySelectorAll('.result-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  const sigStates = {};
+  let activeCanvas = null;
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+
+  function getCanvas(id) {
+    return document.getElementById('sig-' + id);
+  }
+
+  function startSign(id) {
+    activeCanvas = getCanvas(id);
+    const ph = document.getElementById('ph-' + id);
+    ph.style.display = 'none';
+    activeCanvas.style.cursor = 'crosshair';
+    sigStates[id] = sigStates[id] || false;
+
+    activeCanvas.onmousedown = (e) => {
+      drawing = true;
+      const r = activeCanvas.getBoundingClientRect();
+      const scaleX = activeCanvas.width / r.width;
+      const scaleY = activeCanvas.height / r.height;
+      lastX = (e.clientX - r.left) * scaleX;
+      lastY = (e.clientY - r.top) * scaleY;
+    };
+
+    activeCanvas.onmousemove = (e) => {
+      if (!drawing) return;
+      const ctx = activeCanvas.getContext('2d');
+      const r = activeCanvas.getBoundingClientRect();
+      const scaleX = activeCanvas.width / r.width;
+      const scaleY = activeCanvas.height / r.height;
+      const x = (e.clientX - r.left) * scaleX;
+      const y = (e.clientY - r.top) * scaleY;
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = '#1a1a2e';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      lastX = x; lastY = y;
+      sigStates[id] = true;
+      document.getElementById('badge-' + id).style.display = 'inline-block';
+    };
+
+    activeCanvas.onmouseup = () => { drawing = false; };
+    activeCanvas.onmouseleave = () => { drawing = false; };
+
+    activeCanvas.ontouchstart = (e) => {
+      e.preventDefault();
+      drawing = true;
+      const r = activeCanvas.getBoundingClientRect();
+      const scaleX = activeCanvas.width / r.width;
+      const scaleY = activeCanvas.height / r.height;
+      lastX = (e.touches[0].clientX - r.left) * scaleX;
+      lastY = (e.touches[0].clientY - r.top) * scaleY;
+    };
+
+    activeCanvas.ontouchmove = (e) => {
+      e.preventDefault();
+      if (!drawing) return;
+      const ctx = activeCanvas.getContext('2d');
+      const r = activeCanvas.getBoundingClientRect();
+      const scaleX = activeCanvas.width / r.width;
+      const scaleY = activeCanvas.height / r.height;
+      const x = (e.touches[0].clientX - r.left) * scaleX;
+      const y = (e.touches[0].clientY - r.top) * scaleY;
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = '#1a1a2e';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+      lastX = x; lastY = y;
+      sigStates[id] = true;
+      document.getElementById('badge-' + id).style.display = 'inline-block';
+    };
+
+    activeCanvas.ontouchend = () => { drawing = false; };
+  }
+
+  function clearSign(id) {
+    const canvas = getCanvas(id);
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    sigStates[id] = false;
+    document.getElementById('ph-' + id).style.display = 'block';
+    document.getElementById('badge-' + id).style.display = 'none';
+  }
+
+  function submitForm() {
+    const allSigned = sigStates[1] && sigStates[2] && sigStates[3];
+    const info = document.getElementById('submit-info');
+    if (!allSigned) {
+      info.style.color = 'var(--danger)';
+      info.textContent = '⚠️ กรุณาลงนามให้ครบทั้ง 3 ท่านก่อนส่ง';
+      setTimeout(() => {
+        info.style.color = '';
+        info.textContent = 'กรุณากรอกข้อมูลและลงนามให้ครบก่อนส่ง';
+      }, 3000);
+      return;
+    }
+    document.querySelector('.status-pill').textContent = '✅ ส่งแล้ว';
+    document.querySelector('.status-pill').style.background = 'var(--success-soft)';
+    document.querySelector('.status-pill').style.color = 'var(--success)';
+    document.querySelector('.status-pill').style.borderColor = '#9fe8d0';
+    info.style.color = 'var(--success)';
+    info.textContent = '✓ ส่งแบบฟอร์มเรียบร้อยแล้ว · ' + new Date().toLocaleDateString('th-TH', {year:'numeric',month:'long',day:'numeric'});
+    document.querySelector('.btn-submit').disabled = true;
+    document.querySelector('.btn-submit').style.opacity = '0.5';
+  }
+
+  document.addEventListener('mouseup', () => { drawing = false; });
+</script>
+</body>
+</html>
