@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<base target="_top">
+<title>ExamRadar — นับถอยหลังสนามสอบ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+  :root{
+    --grad1:#ff5c9d; --grad2:#a855ff; --grad3:#5b8dff; --grad4:#2ee0c8;
+    --ink:#1a0f33; --muted:#8478a8; --card:rgba(255,255,255,.72); --bg:#eae4ff;
+    --th:#5b8dff; --inter:#2ee0c8; --gov:#ff9a3d; --prof:#f857c0; --soft:#22c4a8; --uni:#7c5cff; --school:#ff6a5c;
+    --olym:#e0a100; --mil:#5f7a3a; --soe:#c0743a; --lang:#e0455f; --fin:#1f9e6b; --trend:#c026d3; --satit:#2f8fbf;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Prompt',sans-serif}
+  html{scroll-behavior:smooth}
+  body{color:var(--ink);line-height:1.5;padding:16px;max-width:920px;margin:0 auto;
+    overflow-x:hidden;position:relative;min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, #ffd6ec 0, transparent 42%),
+      radial-gradient(circle at 85% 15%, #d4c4ff 0, transparent 45%),
+      radial-gradient(circle at 50% 90%, #c4f5ec 0, transparent 45%),
+      var(--bg);
+    background-attachment:fixed;
+  }
+  .mono{font-family:'Space Grotesk',monospace}
+
+  /* HERO with glass */
+  .hero{
+    background:linear-gradient(120deg,var(--grad1),var(--grad2) 40%,var(--grad3) 72%,var(--grad4));
+    border-radius:28px;padding:30px 26px;color:#fff;position:relative;overflow:hidden;
+    box-shadow:0 18px 50px -14px rgba(168,85,255,.65);
+  }
+  .hero::after{content:"";position:absolute;top:-50px;right:-40px;width:180px;height:180px;
+    background:rgba(255,255,255,.2);border-radius:50%;animation:float 6s ease-in-out infinite}
+  .hero::before{content:"";position:absolute;bottom:-70px;left:-40px;width:150px;height:150px;
+    background:rgba(255,255,255,.13);border-radius:50%;animation:float 8s ease-in-out infinite reverse}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+  .hero h1{font-size:1.9rem;font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
+  .hero p{font-size:.9rem;opacity:.96;margin-top:6px;position:relative;z-index:1}
+  .stamp{display:inline-block;margin-top:14px;background:rgba(255,255,255,.22);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border:1px solid rgba(255,255,255,.3);
+    padding:6px 15px;border-radius:22px;font-size:.78rem;font-weight:600;position:relative;z-index:1}
+
+  /* BENTO: spotlight + mini stats */
+  .bento{display:grid;grid-template-columns:1.6fr 1fr;gap:14px;margin:20px 0}
+  @media(max-width:560px){.bento{grid-template-columns:1fr}}
+  .glass{
+    background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.6);border-radius:24px;
+    box-shadow:0 8px 32px -16px rgba(90,60,160,.4);
+  }
+  .spotlight{padding:24px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+  .spotlight .lbl{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .spotlight .exam{font-size:1.2rem;font-weight:800;margin:8px 0 2px}
+  .spotlight .ev{font-size:.88rem;color:var(--muted)}
+  .bignum{font-size:4rem;font-weight:700;line-height:1;margin:12px 0 2px;
+    background:linear-gradient(120deg,var(--grad1),var(--grad2),var(--grad3));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .bignum small{font-size:1rem;-webkit-text-fill-color:var(--muted);font-weight:600;font-family:'Prompt'}
+  .ministat{padding:18px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+  .ministat .row{display:flex;justify-content:space-between;align-items:center;font-size:.82rem}
+  .ministat .k{color:var(--muted)}
+  .ministat .v{font-weight:700;font-size:1.3rem;font-family:'Space Grotesk'}
+  .ministat .v.a{color:var(--grad2)} .ministat .v.b{color:var(--soft)} .ministat .v.c{color:var(--gov)}
+
+  /* POPULARITY CHART */
+  .popwrap{margin:18px 0;padding:20px 22px}
+  .popwrap h3{font-size:1rem;font-weight:800;margin-bottom:3px;display:flex;align-items:center;gap:7px}
+  .popwrap .sub{font-size:.72rem;color:var(--muted);margin-bottom:15px;line-height:1.4}
+  .poprow{display:flex;align-items:center;gap:10px;margin:8px 0;cursor:pointer;transition:transform .15s}
+  .poprow:hover{transform:translateX(3px)}
+  .poprow .plabel{font-size:.79rem;font-weight:600;width:172px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .poptrack{flex:1;height:16px;background:rgba(255,255,255,.5);border-radius:10px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(90,60,160,.12)}
+  .popbar{display:block;height:100%;border-radius:10px;width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+  .popval{font-size:.74rem;font-weight:700;font-family:'Space Grotesk';width:32px;text-align:right;color:var(--muted);flex-shrink:0}
+  @media(max-width:560px){.poprow .plabel{width:120px;font-size:.72rem}.popwrap{padding:16px 15px}}
+
+  /* NEWS FEED */
+  .newswrap{margin:16px 0;padding:15px 20px 9px;position:relative;overflow:hidden;border:1.5px solid rgba(255,140,180,.55)}
+  .newswrap h3{font-size:.98rem;font-weight:800;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .newswrap h3 .live{font-size:.58rem;font-weight:800;color:#fff;background:linear-gradient(120deg,#ff5c9d,#ff8f4d);padding:3px 10px;border-radius:20px;letter-spacing:.08em;animation:pulse 1.8s infinite}
+  .newsitem{display:flex;gap:12px;align-items:flex-start;padding:10px 2px;border-top:1px solid rgba(168,85,255,.13);cursor:pointer;transition:transform .15s,color .15s}
+  .newsitem:hover{transform:translateX(3px);color:var(--grad2)}
+  .newsitem .nt{flex:1;font-size:.85rem;font-weight:600;line-height:1.45}
+  .newsitem .nd{font-size:.68rem;color:var(--muted);white-space:nowrap;font-family:'Space Grotesk';flex-shrink:0;margin-top:2px}
+
+  /* FILTERS */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 18px}
+  .chip{background:rgba(255,255,255,.6);backdrop-filter:blur(8px);
+    border:1.5px solid rgba(255,255,255,.7);color:var(--muted);
+    padding:8px 16px;border-radius:22px;font-size:.82rem;font-weight:600;cursor:pointer;
+    transition:.2s;user-select:none}
+  .chip:hover{transform:translateY(-2px)}
+  .chip.active{color:#fff;border-color:transparent;
+    background:linear-gradient(120deg,var(--grad2),var(--grad3));
+    box-shadow:0 6px 18px -8px var(--grad2)}
+
+  .group-title{font-size:.82rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);margin:24px 4px 12px;display:flex;align-items:center;gap:8px}
+  .group-title::after{content:"";flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(168,85,255,.35),transparent)}
+
+  /* CARDS glass */
+  .card{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,.55);border-radius:22px;padding:18px 18px 18px 22px;
+    margin-bottom:14px;box-shadow:0 6px 24px -16px rgba(90,60,160,.35);
+    position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+  .card:hover{transform:translateY(-4px) scale(1.008);box-shadow:0 16px 36px -16px rgba(90,60,160,.5)}
+  .card .stripe{position:absolute;left:0;top:0;bottom:0;width:6px}
+  .s-th{background:linear-gradient(var(--th),#a855ff)}
+  .s-inter{background:linear-gradient(var(--inter),#5b8dff)}
+  .s-gov{background:linear-gradient(var(--gov),#ff5c9d)}
+  .s-prof{background:linear-gradient(var(--prof),#a855ff)}
+  .s-soft{background:linear-gradient(var(--soft),#2ee0c8)}
+  .s-uni{background:linear-gradient(var(--uni),#f857c0)}
+  .s-school{background:linear-gradient(var(--school),#ffb03a)}
+  .s-olym{background:linear-gradient(var(--olym),#ffcf3a)}
+  .s-mil{background:linear-gradient(var(--mil),#3a5a2a)}
+  .s-soe{background:linear-gradient(var(--soe),#e0a15a)}
+  .s-lang{background:linear-gradient(var(--lang),#ff8fa3)}
+  .s-fin{background:linear-gradient(var(--fin),#2ee0c8)}
+  .s-trend{background:linear-gradient(#ff4d94,var(--trend) 55%,#7c5cff)}
+  .s-satit{background:linear-gradient(var(--satit),#5b8dff)}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .exam-name{font-weight:700;font-size:1.05rem}
+  .exam-org{color:var(--muted);font-size:.8rem;margin-top:2px}
+  .tag{font-size:.68rem;font-weight:700;padding:4px 11px;border-radius:20px;white-space:nowrap;color:#fff}
+  .tg-th{background:var(--th)} .tg-inter{background:var(--inter)} .tg-gov{background:var(--gov)}
+  .tg-prof{background:var(--prof)} .tg-soft{background:var(--soft)} .tg-uni{background:var(--uni)} .tg-school{background:var(--school)}
+  .tg-olym{background:var(--olym)} .tg-mil{background:var(--mil)} .tg-soe{background:var(--soe)} .tg-lang{background:var(--lang)} .tg-fin{background:var(--fin)} .tg-trend{background:var(--trend)} .tg-satit{background:var(--satit)}
+  .newbadge{position:absolute;top:14px;right:14px;z-index:2;
+    background:linear-gradient(120deg,#ff5c9d,#ff8f4d);color:#fff;font-size:.62rem;
+    font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.05em;
+    box-shadow:0 3px 12px -3px rgba(255,92,157,.6);animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+  .card.isnew{border:1.5px solid rgba(255,140,180,.7)}
+  .cd{display:inline-flex;align-items:center;gap:6px;margin:12px 0 4px;
+    background:rgba(168,85,255,.1);border-radius:14px;padding:8px 14px;font-weight:700;font-size:.9rem}
+  .cd .n{font-size:1.2rem;color:var(--grad2);font-family:'Space Grotesk'}
+  .cd.past{background:rgba(120,120,140,.12);color:#aaa;font-weight:600}
+  .cd.past .n{color:#bbb}
+  .dates{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+  .dline{display:flex;justify-content:space-between;gap:10px;font-size:.84rem;
+    padding:6px 12px;background:rgba(255,255,255,.5);border-radius:10px}
+  .dlabel{color:var(--muted)} .dval{font-weight:600}
+  .dval.hot{color:#ff5c9d}
+  .fee{margin-top:10px;font-size:.82rem;color:var(--muted)}
+  .fee b{color:var(--ink)}
+  .prep{margin-top:10px;padding:11px 13px;border-radius:12px;font-size:.8rem;line-height:1.55;
+    background:linear-gradient(120deg,rgba(168,85,255,.09),rgba(46,224,200,.09));
+    border:1px solid rgba(168,85,255,.18);color:var(--ink)}
+  .prep .ph{display:block;font-size:.7rem;font-weight:700;letter-spacing:.04em;
+    color:var(--grad2);margin-bottom:4px;text-transform:uppercase}
+  .statrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  @media(max-width:420px){.statrow{grid-template-columns:1fr}}
+  .statbox{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.5);
+    border:1px solid rgba(255,255,255,.6)}
+  .statbox .sh{display:block;font-size:.66rem;font-weight:700;color:var(--muted);
+    letter-spacing:.03em;margin-bottom:3px}
+  .statbox .sv{font-size:.8rem;font-weight:600;line-height:1.4}
+  .statbox.apps .sh{color:var(--grad3)} .statbox.seats .sh{color:var(--soft)}
+  .link{display:inline-block;margin-top:12px;font-size:.82rem;font-weight:600;
+    color:var(--grad2);text-decoration:none}
+  .link:hover{text-decoration:underline}
+
+  .books{margin-top:10px;padding:11px 13px;border-radius:12px;font-size:.8rem;line-height:1.5;
+    background:linear-gradient(120deg,rgba(255,154,61,.12),rgba(248,87,192,.1));
+    border:1px solid rgba(255,154,61,.25)}
+  .books .bh{display:block;font-size:.7rem;font-weight:700;letter-spacing:.03em;
+    color:var(--gov);margin-bottom:4px}
+  .books a{color:var(--prof);font-weight:600;text-decoration:none}
+  .books a:hover{text-decoration:underline}
+  .market{margin-top:10px;padding:10px 13px;border-radius:12px;font-size:.78rem;line-height:1.5;
+    background:rgba(90,60,160,.06);border:1px dashed rgba(90,60,160,.28)}
+  .market .mh{display:block;font-size:.68rem;font-weight:700;letter-spacing:.03em;color:var(--muted);margin-bottom:3px}
+  .gapbadge{display:inline-block;margin-top:7px;font-size:.68rem;font-weight:700;padding:3px 11px;border-radius:20px}
+  .gap-has{background:rgba(34,196,168,.18);color:#0d8a72}
+  .gap-part{background:rgba(255,154,61,.22);color:#b5670a}
+  .gap-open{background:linear-gradient(120deg,#ff5c9d,#a855ff);color:#fff;box-shadow:0 3px 10px -3px rgba(168,85,255,.5)}
+  .rivallink{display:inline-block;margin-top:7px;font-size:.74rem;font-weight:700;color:#d6336c;text-decoration:none}
+  .rivallink:hover{text-decoration:underline}
+  .shoprow{margin-top:9px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .srh{display:block;width:100%;font-size:.68rem;font-weight:700;color:var(--muted);margin-bottom:3px}
+  .shopchip{font-size:.72rem;font-weight:700;text-decoration:none;padding:4px 11px;border-radius:16px;
+    background:rgba(255,255,255,.7);border:1.5px solid rgba(214,51,108,.35);color:#d6336c;transition:.15s}
+  .shopchip:hover{background:#d6336c;color:#fff}
+  .pinchip{background:linear-gradient(120deg,#ff9a3d,#ff5c9d);color:#fff;border-color:transparent}
+  .pinchip:hover{filter:brightness(1.05);color:#fff}
+  .note{background:rgba(255,246,229,.8);backdrop-filter:blur(8px);border-radius:16px;padding:14px;
+    font-size:.8rem;color:#9a6b1a;margin-top:20px;border:1.5px solid rgba(255,224,163,.8)}
+  footer{margin-top:22px;padding:16px 4px;font-size:.78rem;color:var(--muted);text-align:center}
+  footer b{color:var(--ink)}
+
+  /* ===== ปฏิทินการผลิต (แถบแยก prod) — ทุกคลาส prefix pc- กันชนกับเว็บหลัก ===== */
+  .pc-wrap{--pc-buy:#ffcf5c;--pc-buy2:#ffb838;--pc-line:rgba(120,90,180,.16)}
+  .pc-key{background:linear-gradient(120deg,rgba(168,85,255,.14),rgba(91,141,255,.12));border:1px solid rgba(168,85,255,.28);border-radius:20px;padding:18px 20px;margin-bottom:8px}
+  .pc-key .pc-big{font-size:16px;font-weight:700;line-height:1.5;color:#3a2560}
+  .pc-key b{color:#7a3fd0}
+  .pc-pushes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+  .pc-push{background:rgba(255,255,255,.8);border:1px solid var(--pc-line);border-radius:14px;padding:13px 14px}
+  .pc-push h4{font-size:14px;margin:6px 0}
+  .pc-push .pc-flow{font-size:12.5px;color:#5a4b82;line-height:1.5}
+  .pc-push .pc-flow em{font-style:normal;font-weight:700;color:#c23a6b}
+  .pc-push .pc-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+  .pc-sect{font-size:14px;font-weight:800;color:#7a3fd0;margin:22px 0 12px;display:flex;align-items:center;gap:8px}
+  .pc-daylegend{font-size:12.5px;color:#5a4b82;margin:-6px 0 12px;line-height:1.6}
+  .pc-nowgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:11px}
+  .pc-nowc{background:rgba(255,255,255,.82);border:1px solid var(--pc-line);border-radius:14px;padding:13px 14px;border-left:5px solid #ccc}
+  .pc-nowc .pc-cat{font-weight:700;font-size:14px}
+  .pc-nowc .pc-s2{font-size:12.5px;margin-top:4px;font-weight:700}
+  .pc-nowc .pc-meta{font-size:12px;color:#7c6fa6;margin-top:6px;line-height:1.55}
+  .pc-badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:12px;color:#fff}
+  .pc-tlwrap{overflow-x:auto;background:rgba(255,255,255,.82);border:1px solid var(--pc-line);border-radius:16px;padding:13px}
+  table.pc-tl{border-collapse:collapse;width:100%;min-width:820px}
+  table.pc-tl th,table.pc-tl td{text-align:center;font-size:12px;padding:0}
+  table.pc-tl thead th{color:#7c6fa6;font-weight:600;padding:6px 2px}
+  table.pc-tl thead th.pc-q{color:#a855ff;font-weight:800}
+  .pc-rowlbl{text-align:left!important;font-weight:600;font-size:12px;padding:4px 10px 4px 4px!important;white-space:nowrap;position:sticky;left:0;background:linear-gradient(90deg,#fff 82%,transparent);z-index:2}
+  .pc-c{height:33px;border:1px solid rgba(120,90,180,.08);position:relative;min-width:52px}
+  .pc-c.pc-buy{background:linear-gradient(180deg,var(--pc-buy),var(--pc-buy2))}
+  .pc-c.pc-prod{background:repeating-linear-gradient(45deg,rgba(143,184,255,.55),rgba(143,184,255,.55) 6px,rgba(143,184,255,.28) 6px,rgba(143,184,255,.28) 12px)}
+  .pc-c.pc-buy.pc-prod{background:linear-gradient(180deg,var(--pc-buy),var(--pc-buy2))}
+  .pc-c.pc-now{outline:2.5px solid #a855ff;outline-offset:-2px;z-index:1}
+  .pc-c .pc-dot{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1}
+  .pc-legend{display:flex;flex-wrap:wrap;gap:13px;margin-top:12px;font-size:12px;color:#5a4b82;align-items:center}
+  .pc-legend span{display:inline-flex;align-items:center;gap:6px}
+  .pc-sw{width:20px;height:13px;border-radius:4px;display:inline-block}
+  .pc-sw.pc-b{background:linear-gradient(180deg,var(--pc-buy),var(--pc-buy2))}
+  .pc-sw.pc-p{background:repeating-linear-gradient(45deg,rgba(143,184,255,.6),rgba(143,184,255,.6) 5px,rgba(143,184,255,.3) 5px,rgba(143,184,255,.3) 10px)}
+  .pc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+  .pc-cc{background:rgba(255,255,255,.82);border:1px solid var(--pc-line);border-radius:16px;padding:15px 16px;border-top:5px solid #ccc;box-shadow:0 6px 18px rgba(120,90,180,.07)}
+  .pc-cc h4{font-size:15px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0}
+  .pc-pills{margin:9px 0 3px;display:flex;gap:6px;flex-wrap:wrap}
+  .pc-pl{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;background:#f0ebff;color:#7a3fd0}
+  .pc-pl.pc-m{background:#fff0f6;color:#c23a6b}
+  .pc-pl.pc-o{background:#e6fbf6;color:#12a58c}
+  .pc-rl{display:flex;gap:8px;font-size:12.5px;margin-top:8px;line-height:1.4}
+  .pc-rl .pc-k{color:#8478a8;min-width:92px;font-size:11.5px;padding-top:1px}
+  .pc-rl .pc-v{font-weight:700}
+  .pc-nt{font-size:12px;color:#5a4b82;margin-top:10px;line-height:1.55;border-top:1px dashed var(--pc-line);padding-top:9px}
+  .pc-rank{background:rgba(255,255,255,.82);border:1px solid var(--pc-line);border-radius:16px;overflow:hidden}
+  .pc-rr{display:grid;grid-template-columns:40px 1fr auto;gap:11px;align-items:center;padding:12px 15px;border-bottom:1px solid var(--pc-line)}
+  .pc-rr:last-child{border-bottom:none}
+  .pc-rr .pc-no{font-weight:800;font-size:19px;color:#a855ff;text-align:center}
+  .pc-rr .pc-tt{font-weight:700;font-size:14px}
+  .pc-rr .pc-rs{font-size:12px;color:#8478a8;margin-top:2px;line-height:1.4}
+  .pc-score{font-weight:800;font-size:15px;padding:4px 11px;border-radius:12px;color:#fff;white-space:nowrap}
+  .pc-fairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+  .pc-fair{background:linear-gradient(120deg,rgba(46,224,200,.12),rgba(91,141,255,.10));border:1px solid rgba(46,224,200,.3);border-radius:14px;padding:13px 15px}
+  .pc-fair h4{font-size:14px;margin:0}.pc-fair p{font-size:12px;color:#4c6b7a;margin-top:5px;line-height:1.5}
+  .pc-foot{margin-top:18px;font-size:11.5px;color:#9385b8;line-height:1.6;border-top:1px solid var(--pc-line);padding-top:12px}
+
+  /* ===== ช่องค้นหาในหน้าเว็บ ===== */
+  .searchwrap{max-width:760px;margin:0 auto 8px}
+  .searchbox{position:relative;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.92);border:2px solid rgba(168,85,255,.35);border-radius:16px;padding:12px 15px;box-shadow:0 8px 24px rgba(168,85,255,.12)}
+  .searchbox:focus-within{border-color:#a855ff;box-shadow:0 10px 30px rgba(168,85,255,.24)}
+  .searchbox .sicon{font-size:18px;opacity:.85}
+  .searchbox input{flex:1;border:none;outline:none;background:transparent;font-family:inherit;font-size:15px;color:var(--ink);min-width:0}
+  .searchbox input::placeholder{color:#aca1cb}
+  .clearx{display:none;cursor:pointer;color:#b0a4cc;font-size:15px;line-height:1;padding:3px 7px;border-radius:50%;user-select:none}
+  .clearx:hover{background:#f0ebff;color:#7a3fd0}
+  .suggest{display:none;position:absolute;top:calc(100% + 7px);left:0;right:0;background:#fff;border:1px solid rgba(120,90,180,.2);border-radius:14px;box-shadow:0 14px 34px rgba(80,50,140,.2);overflow:hidden auto;z-index:60;max-height:min(60vh,360px)}
+  .sug-item{padding:10px 15px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:9px;border-bottom:1px solid #f2eefb}
+  .sug-item:last-child{border-bottom:none}
+  .sug-item:hover,.sug-item.sug-hl{background:#f7f3ff}
+  .sug-item .sug-cat{margin-left:auto;font-size:11px;color:#a99ec8;white-space:nowrap;flex-shrink:0}
+  .sug-item b{color:#a855ff}
+  .examples{max-width:760px;margin:0 auto 4px;display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .examples .exlabel{font-size:12.5px;color:#8478a8;font-weight:600}
+  .exchip{font-size:12.5px;padding:4px 11px;border-radius:20px;background:rgba(255,255,255,.82);border:1px solid rgba(168,85,255,.28);color:#7a3fd0;cursor:pointer;transition:.15s;white-space:nowrap}
+  .exchip:hover{background:#a855ff;color:#fff;border-color:transparent}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>⚡ ExamRadar</h1>
+  <p>เรดาร์นับถอยหลังสนามสอบ + เทรนด์กระแสมาแรง — โรงเรียน · สาธิต · โอลิมปิก · มหาลัย · ทหาร-ตำรวจ · ราชการ · รัฐวิสาหกิจ · วิชาชีพ · การเงิน · ภาษา · ต่างประเทศ · Soft Skill</p>
+  <span class="stamp">🗓️ อัปเดต 8 ก.ย. 2569 · แจ้งเตือนรายสัปดาห์</span>
+</div>
+
+<div class="glass newswrap" id="newsfeed"></div>
+
+<div class="bento">
+  <div class="glass spotlight">
+    <div class="lbl">⏳ เดดไลน์ใกล้ที่สุด</div>
+    <div class="exam" id="spot-exam">—</div>
+    <div class="ev" id="spot-ev">—</div>
+    <div class="bignum mono" id="spot-num">—</div>
+  </div>
+  <div class="glass ministat">
+    <div class="row"><span class="k">สนามสอบทั้งหมด</span><span class="v a mono" id="stat-total">0</span></div>
+    <div class="row"><span class="k">เพิ่งเปิด/มาใหม่</span><span class="v c mono" id="stat-new">0</span></div>
+    <div class="row"><span class="k">Soft Skill</span><span class="v b mono" id="stat-soft">0</span></div>
+  </div>
+</div>
+
+<div class="glass popwrap" id="popchart"></div>
+
+<div class="searchwrap">
+  <div class="searchbox">
+    <span class="sicon">🔍</span>
+    <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="พิมพ์อะไรก็ค้นเจอ — ชื่อสนาม · หน่วยงาน · วิชา · เดือนสอบ (เช่น IMSO, ก.พ., พยาบาล, TOEIC)">
+    <span class="clearx" id="clearq" title="ล้างคำค้น">✕</span>
+    <div class="suggest" id="suggest"></div>
+  </div>
+</div>
+<div class="examples" id="examples"><span class="exlabel">💡 ลองค้น:</span></div>
+
+<div class="filters" id="filters">
+  <span class="chip active" data-f="all">🌈 ทั้งหมด</span>
+  <span class="chip" data-f="new">✨ มาใหม่ล่าสุด</span>
+  <span class="chip" data-f="gap">💡 หมวดที่เรายังไม่มี</span>
+  <span class="chip" data-f="prod">🏭 ปฏิทินการผลิต</span>
+  <span class="chip" data-f="trend">📈 เทรนด์ & กระแสตอนนี้</span>
+  <span class="chip" data-f="school">🎒 สอบเข้าโรงเรียนเด็ก</span>
+  <span class="chip" data-f="satit">🏫 โรงเรียนสาธิต</span>
+  <span class="chip" data-f="olym">🏅 โอลิมปิก/แข่งขัน</span>
+  <span class="chip" data-f="th">📚 สอบในไทย</span>
+  <span class="chip" data-f="uni">🎓 มหาวิทยาลัยในไทย</span>
+  <span class="chip" data-f="civil">🏛️ สอบข้าราชการ (รวมราชการ+ทหาร+รัฐวิสาหกิจ)</span>
+  <span class="chip" data-f="mil">🎖️ เตรียมทหาร-ตำรวจ</span>
+  <span class="chip" data-f="soe">⚡ รัฐวิสาหกิจ</span>
+  <span class="chip" data-f="prof">⚕️ วิชาชีพ/ใบประกอบ</span>
+  <span class="chip" data-f="fin">💳 การเงิน/ประกัน</span>
+  <span class="chip" data-f="inter">🌏 ต่างประเทศ</span>
+  <span class="chip" data-f="lang">🈶 ภาษาต่างประเทศ</span>
+  <span class="chip" data-f="soft">🌱 Soft Skill ยอดนิยม</span>
+</div>
+
+<div id="cardArea"></div>
+
+<div class="note">
+  💡 <b>อยากให้อัปเดตทุกสัปดาห์?</b> เปิดแชตพิมพ์ว่า "อัปเดตตารางสอบ" ผมจะค้นข้อมูลล่าสุดแล้วสร้างไฟล์ใหม่ให้ · วันที่บางรายการอาจเปลี่ยนได้ ยืนยันกับเว็บทางการก่อนสมัครทุกครั้ง
+</div>
+
+<footer>
+  แหล่งอ้างอิง: <b>mytcas.com</b> · <b>ocsc.go.th</b> · <b>ksp.or.th</b> · <b>tnmc / tfac / สภาวิชาชีพ</b> · <b>British Council / IDP · ETS</b><br>
+  <b>สอบเข้าโรงเรียน:</b> apply.mwit.ac.th · apply.pcshs.ac.th · scius.mhesi.go.th · kvis.ac.th · triamudom.ac.th<br>
+  <b>สาธิต:</b> satite.chula.ac.th · kus.ac.th · satitpatumwan.ac.th · e-spsm.online · la-orutis.dusit.ac.th · satit.tu.ac.th · st.buu.ac.th<br>
+  <b>วิเคราะห์ข้อสอบสาธิต:</b> รวมอยู่ในหมวดสาธิต (ประสานมิตร · เลือกวิชาเอก) · เป็นการวิเคราะห์แนวทาง ยืนยันกับประกาศจริงแต่ละปี<br>
+  <b>หมวดใหม่:</b> posn.or.th (สอวน.) · afaps.ac.th (เตรียมทหาร) · egat/baac (รัฐวิสาหกิจ) · jlpt/HSK/TOPIK · set.or.th · oic.or.th (คปภ.)<br>
+  <b>เทรนด์กระแส:</b> GrabFood · Spotify RADAR · POP MART · Wisesight · SCB EIC · marketingoops (อ้างอิงรายงานปี 2026)<br>
+  วันที่ที่มี <b>(คาดการณ์)</b> อ้างอิงปฏิทินปีก่อน รอประกาศทางการ · หมวด <b>📈 เทรนด์ & กระแส</b> เป็นการวิเคราะห์สัญญาณโซเชียล/ตลาด ไม่ใช่การรับประกันยอดขาย
+</footer>
+
+<script>
+const exams = [
+  // ===== สอบเข้าโรงเรียนเด็ก (เตรียมอนุบาล–ม.ปลาย) =====
+  {name:"เตรียมอนุบาล–อนุบาล (สาธิต/เอกชนดัง)", org:"ประเมินความพร้อม เด็ก 2–4 ขวบ", cat:"school", tag:"โรงเรียน",
+   key:null, keyLabel:"รับสมัครหลายช่วง/ปี",
+   dates:[["ช่วงรับสมัคร","มัก ส.ค.–ธ.ค. ปีก่อนเข้าเรียน (แล้วแต่ ร.ร.)",true],["วิธีคัดเลือก","สังเกต/ประเมินพัฒนาการเด็ก + สัมภาษณ์ผู้ปกครอง",false],["ไม่มีข้อสอบวิชาการ","เน้นความพร้อม กล้ามเนื้อ ภาษา เข้าสังคม",false]],
+   apps:"ผู้สมัคร ~500–2,000 คน/ปี", seats:"รับจำนวนจำกัดต่อห้อง (เด็กเล็ก)",
+   prep:"เด็กวัย 2–4 ขวบ เข้าเตรียมอนุบาล/อนุบาล 1 · คัดเลือกจากการสังเกตพฤติกรรม การเล่น เข้ากลุ่ม + สัมภาษณ์ครอบครัว · ร.ร. ดังบางแห่งเปิดจองคิวล่วงหน้าเป็นปี · เช็กเกณฑ์อายุ (เกิดปีอะไร) ของแต่ละ ร.ร.",
+   fee:"ค่าสมัคร/แรกเข้าแล้วแต่ ร.ร. (หลักร้อย–หลักหมื่น)",
+   books:"คู่มือเตรียมความพร้อมก่อนวัยเรียน–อนุบาล", booklink:"https://thinkbeyondbook.com/product/2327", link:"https://www.satite.chula.ac.th"},
+
+  {name:"สอบเข้า ม.1 ห้องเรียนพิเศษ (Gifted/SMTE/EP/MEP)", org:"สพฐ. — สวนกุหลาบ · สามเสน · หอวัง · บดินทรฯ", cat:"school", tag:"โรงเรียน",
+   key:"2027-03-06", keyLabel:"สอบ (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราว 14–18 ก.พ. 70",true],["สอบห้องพิเศษ (คาดการณ์)","ราวต้น มี.ค. 70 (ก่อนห้องปกติ)",false],["วิชาที่สอบ","คณิต วิทย์ อังกฤษ (ไทย/สังคม บางแห่ง)",false]],
+   apps:"ผู้สมัคร ~50,000+ คน/ปี (แข่ง 1:10+)", seats:"ห้องละ ~30–36 คน (Gifted/SMTE/EP)",
+   prep:"ห้องเรียนพิเศษสอบก่อนห้องปกติ ~2–3 สัปดาห์ · เนื้อหาเกินระดับ ป.6 เน้นคณิต–วิทย์–อังกฤษเชิงลึก · EP/MEP เพิ่มสอบข้อเขียน/สัมภาษณ์ภาษาอังกฤษ · สมัครออนไลน์ผ่านเว็บแต่ละ ร.ร.",
+   fee:"ค่าสมัครตามประกาศ (มัก ~200–300 บ.)",
+   books:"เตรียมสอบเข้า ม.1 สาธิต/Gifted/EP", booklink:"https://thinkbeyondbook.com/product/1609", link:"https://www.samsenwit.ac.th"},
+
+  {name:"สอบเข้า ม.1 & ม.4 ห้องเรียนปกติ (สพฐ.)", org:"โรงเรียนรัฐทั่วประเทศ · ในเขต/นอกเขต", cat:"school", tag:"โรงเรียน",
+   key:"2027-03-20", keyLabel:"สอบ (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราวกลาง มี.ค. 70",true],["สอบ ม.1 (คาดการณ์)","ราวปลาย มี.ค. 70",false],["สอบ ม.4 (คาดการณ์)","ถัดจาก ม.1 ~1 วัน",false]],
+   apps:"ผู้สมัคร ~500,000+ คน/ปี (ทั่วประเทศ)", seats:"ตามแผนชั้นเรียนของแต่ละ ร.ร.",
+   prep:"ห้องปกติรับ 2 ประเภท: ในเขตพื้นที่บริการ (จับฉลาก/คะแนน) และนอกเขต (สอบแข่งขัน) · ข้อสอบ 5 วิชาหลักตามหลักสูตรแกนกลาง · ม.4 เดิมของ ร.ร. มักใช้ผลการเรียน + สอบ · ยึดปฏิทิน สพฐ. เป็นหลัก",
+   fee:"ปกติไม่มีค่าสมัคร/ตามประกาศ",
+   books:"รวมโจทย์ทุกวิชาเข้า ม.1 โรงเรียนสาธิต/รัฐ", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://www.obec.go.th"},
+
+  {name:"เตรียมอุดมศึกษา — สอบเข้า ม.4", org:"ร.ร.เตรียมอุดมศึกษา (พญาไท)", cat:"school", tag:"โรงเรียน",
+   key:"2027-03-06", keyLabel:"สอบ (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราวปลาย ก.พ. 70",true],["สอบ (คาดการณ์)","ราวต้น มี.ค. 70",false],["สนามสอบ","อิมแพ็ค เมืองทองธานี (อ้างอิงปีก่อน)",false]],
+   apps:"ผู้สมัคร ~10,000–15,000 คน/ปี (รับ 1,110)", seats:"รอบทั่วไป ~1,110 คน (วิทย์-คณิต 750)",
+   prep:"5 แผน: วิทย์-คณิต / ภาษา-คณิต / ภาษา-ภาษา (ฝรั่งเศส เยอรมัน ญี่ปุ่น จีน สเปน เกาหลี) · สอบวิทย์ คณิต อังกฤษ ไทย สังคม (ตามแผน) · เนื้อหาระดับแข่งขัน เกิน ม.3 · เช็กเกณฑ์ GPAX แต่ละประเภท",
+   fee:"ค่าสมัครตามประกาศ (อ้างอิงปีก่อน)",
+   books:"เตรียมสอบเข้า ม.4 ห้อง Gifted/ร.ร.ชั้นนำ", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://www.triamudom.ac.th"},
+
+  {name:"มหิดลวิทยานุสรณ์ (MWIT) — ม.4", org:"ร.ร.วิทยาศาสตร์ชั้นนำ · สอบร่วม วมว./จภ.", cat:"school", tag:"โรงเรียน", isNew:true,
+   key:"2026-11-15", keyLabel:"สอบรอบแรก 15 พ.ย. 69",
+   dates:[["รับสมัคร","1–31 ส.ค. 69",true],["สอบรอบแรก","15 พ.ย. 69 (คณิต+วิทย์)",false],["ประกาศผลรอบแรก","ภายใน 15 ธ.ค. 69",false],["สอบรอบสอง","16 ม.ค. 70",false]],
+   apps:"ผู้สมัคร ~10,000+ คน/ปี (อัตราแข่ง ~40:1)", seats:"รับรอบแรก 500 → คัดเหลือ 240 คน",
+   prep:"รอบแรกใช้ข้อสอบชุดเดียวกับ วมว. และจุฬาภรณ์ฯ · เกณฑ์ GPA คณิต-วิทย์ ≥ 3.00 (ม.1–2) · สอบคณิต + วิทยาศาสตร์ เน้น scientific literacy · เรียนฟรี+ประจำ · ค่าสมัคร ~200 บ. · สมัคร apply.mwit.ac.th",
+   fee:"ค่าสมัคร ~200 บ. · เรียนฟรี+ประจำ",
+   books:"เตรียมสอบเข้า ม.4 ห้อง Gifted/วิทย์", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://apply.mwit.ac.th"},
+
+  {name:"จุฬาภรณราชวิทยาลัย (จภ. 12 แห่ง) — ม.1 & ม.4", org:"กลุ่ม ร.ร.วิทยาศาสตร์ภูมิภาค (PCSHS)", cat:"school", tag:"โรงเรียน", isNew:true,
+   key:"2026-11-15", keyLabel:"สอบรอบแรก 15 พ.ย. 69",
+   dates:[["รับสมัคร","ราว ส.ค. 69 (พร้อม MWIT/วมว.)",true],["สอบรอบแรก ม.4","15 พ.ย. 69 (ข้อสอบร่วม)",false],["ครอบคลุม","ม.1 และ ม.4 · 12 จังหวัดทั่วประเทศ",false]],
+   apps:"ผู้สมัคร ~10,000–20,000 คน/ปี", seats:"แต่ละแห่งรับ ม.1 & ม.4 ตามโควตา (ประจำ+ทุน)",
+   prep:"12 โรงเรียนทั่วประเทศ · ม.4 สอบร่วมข้อสอบชุดเดียวกับ MWIT/วมว. · สมัครผ่าน apply.pcshs.ac.th · เน้นวิทย์-คณิตเชิงลึก · เรียนประจำ+ได้รับการสนับสนุน · เลือกศูนย์สอบตามภูมิภาค",
+   fee:"ค่าสมัครตามประกาศ · เรียนประจำ",
+   books:"เตรียมสอบเข้า ม.1 ห้อง Gifted/วิทย์", booklink:"https://thinkbeyondbook.com/product/5829", link:"https://apply.pcshs.ac.th"},
+
+  {name:"โครงการ วมว. — ห้องเรียนวิทยาศาสตร์ ม.4", org:"อว. ร่วมกับมหาวิทยาลัย 20+ ศูนย์", cat:"school", tag:"โรงเรียน", isNew:true,
+   key:"2026-11-15", keyLabel:"สอบรอบแรก 15 พ.ย. 69",
+   dates:[["รับสมัคร","ราว ส.ค. 69",true],["สอบรอบแรก","15 พ.ย. 69 (ข้อสอบร่วม MWIT)",false],["ประกาศ/รอบสอง","ธ.ค. 69 – ม.ค. 70",false]],
+   apps:"ผู้สมัคร ~3,000–8,000 คน/ปี", seats:"แต่ละคู่ศูนย์ ม.–ร.ร. รับ ~30 คน",
+   prep:"ห้องเรียนวิทยาศาสตร์ในกำกับมหาวิทยาลัย (มช./มข./มอ./มก. ฯลฯ) · รอบแรกใช้ข้อสอบร่วมกับ MWIT · สมัครผ่าน scius.mhesi.go.th · เรียนประจำ+ทุน · เหมาะสายวิทย์-วิจัย",
+   fee:"ค่าสมัครตามประกาศ · มีทุนสนับสนุน",
+   books:"เตรียมสอบเข้า ม.4 ห้อง Gifted/วิทย์", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://scius.mhesi.go.th"},
+
+  {name:"โรงเรียนกำเนิดวิทย์ (KVIS) — ม.4", org:"ร.ร.วิทยาศาสตร์ประจำ จ.ระยอง (ทุนเต็ม)", cat:"school", tag:"โรงเรียน", isNew:true,
+   key:"2026-11-22", keyLabel:"สอบรอบแรก (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราว ก.ย. 69 (ฟรีค่าสมัคร)",true],["สอบรอบแรก (คาดการณ์)","ราวปลาย พ.ย. 69 (คณิต+วิทย์)",false],["รอบสอง (คาดการณ์)","ราว ม.ค. 70 (ค่าย/สัมภาษณ์)",false]],
+   apps:"ผู้สมัคร ~2,000–4,000 คน/ปี (รับ 72)", seats:"รับ 72 คน (ทุนเต็ม 3 ปี · เรียนประจำ)",
+   prep:"เกณฑ์ GPA คณิต-วิทย์ ≥ 3.50 หรือผ่าน สอวน./รางวัลระดับชาติ · สอนเป็นภาษาอังกฤษ · ทุนเต็มทั้งค่าเรียน+หอพัก · สมัครฟรีผ่าน admission.kvis.ac.th · เน้นวิจัย STEM",
+   fee:"สมัครฟรี · ทุนเต็ม 3 ปี (เรียน+หอพัก)",
+   books:"เตรียมสอบเข้า ม.4 ห้อง Gifted/วิทย์", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://www.kvis.ac.th"},
+
+  {name:"EP/MEP & Gifted — ม.4 สองภาษา", org:"โครงการภาคภาษาอังกฤษ · ร.ร.รัฐ/เอกชน", cat:"school", tag:"โรงเรียน",
+   key:"2027-02-27", keyLabel:"สอบ (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราว ก.พ. 70 (ก่อนห้องปกติ)",true],["สอบ (คาดการณ์)","ราวปลาย ก.พ.–ต้น มี.ค. 70",false],["วิชาที่สอบ","คณิต–วิทย์–อังกฤษ (ข้อสอบภาษาอังกฤษ)",false]],
+   apps:"ผู้สมัคร ~500–2,000 คน/ปี", seats:"ห้องละ ~25–30 คน",
+   prep:"หลักสูตร EP/MEP สอนวิชาหลักเป็นภาษาอังกฤษ · สอบข้อเขียนคณิต-วิทย์-อังกฤษ (บางแห่งสัมภาษณ์ Eng) · ค่าเทอมสูงกว่าห้องปกติ · เหมาะต่อยอดสายอินเตอร์/ยื่นต่างประเทศ",
+   fee:"ค่าเทอม EP สูงกว่าปกติ (หลักหมื่น/เทอม)",
+   books:"เตรียมภาษาอังกฤษเข้าห้อง EP/Gifted", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://www.obec.go.th"},
+
+  {name:"โรงเรียนนานาชาติ (International Schools)", org:"หลักสูตร British / American / IB", cat:"school", tag:"โรงเรียน",
+   key:null, keyLabel:"รับสมัครตลอดปี (Rolling)",
+   dates:[["ช่วงรับสมัคร","ตลอดปี (เข้าเรียนได้หลาย term)",true],["วิธีคัดเลือก","สอบวัดระดับอังกฤษ/คณิต + สัมภาษณ์",false],["ข้อสอบที่พบบ่อย","MAP · CAT4 · WIDA (แล้วแต่ ร.ร.)",false]],
+   apps:"ผู้สมัคร ~1,000–5,000 คน/ปี (ต่อเนื่อง)", seats:"รับต่อเนื่องเมื่อมีที่ว่าง",
+   prep:"รับตั้งแต่เตรียมอนุบาลถึงเกรด 12 · ประเมินภาษาอังกฤษ (อ่าน-เขียน-พูด) + คณิต + สัมภาษณ์เด็ก/ผู้ปกครอง · เด็กเล็กเน้นความพร้อม · ค่าเทอมหลักแสน–ล้าน/ปี · จองล่วงหน้าและมักมี waiting list",
+   fee:"ค่าเทอมหลักแสน–ล้านบาท/ปี (แล้วแต่ ร.ร.)",
+   books:"เตรียมภาษาอังกฤษ (สอบเข้าอินเตอร์/TOEFL/IELTS)", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://www.isat.or.th"},
+
+  // ===== โรงเรียนสาธิต (ในกำกับมหาวิทยาลัย) =====
+  {name:"🔑 เกร็ดวงในสาธิต — วิธีคัดเลือก · อายุ · ค่าเทอม", org:"อ่านก่อนสมัครทุกที่ (กันพลาด)", cat:"satit", tag:"สาธิต", isNew:true,
+   key:null, keyLabel:"อ่านก่อนวางแผน",
+   dates:[["วิธีคัดเลือกต่างกัน","ป.1/อนุบาล = ประเมินความพร้อม (บางที่จับฉลาก) · ม.1–ม.4 = สอบข้อเขียนแข่งขัน",true],["เกณฑ์อายุเข้มมาก","ป.1 ดูเดือน/ปีเกิดตรงประกาศ (คลาดเดือนเดียวก็หมดสิทธิ์)",false],["ค่าเทอมหลากหลาย","สาธิตรัฐ ~หลักพัน–หมื่น/เทอม · แนวใหม่/นานาชาติ ~หลักแสน/ปี",false]],
+   apps:"ผู้สมัคร ~1,000–5,000 คน/ร.ร./ปี", seats:"ดูสัดส่วน 'บุคคลทั่วไป' ให้ดี (มักน้อยกว่าที่คิด)",
+   prep:"จุดพลาดวงใน: (1) เกณฑ์อายุ ป.1 ต่างกันทุกที่ เช็กวันเกิดให้ตรง · (2) บางที่รับต่อเนื่องจากอนุบาลของตัวเอง ที่นั่ง 'สอบเข้า' จริงจึงน้อย · (3) ม.ต้น-ปลายบางแห่งรับเฉพาะนักเรียนเดิม บุคคลภายนอกรับน้อย · (4) ปฏิทินสมัครต่างกันมาก (บางที่ ต.ค. บางที่ ก.พ.) — ต้องไล่เว็บแต่ละที่",
+   fee:"เคล็ดลับ: วางแผนล่วงหน้า 1–2 ปี + ติวตรงแนวแต่ละที่",
+   books:"เตรียมสอบเข้าสาธิต ป.1/ม.1 (รวมโจทย์)", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://www.satite.chula.ac.th"},
+
+  {name:"สาธิตจุฬาฯ (ฝ่ายประถม + ฝ่ายมัธยม)", org:"จุฬาลงกรณ์มหาวิทยาลัย · ปทุมวัน", cat:"satit", tag:"สาธิต",
+   key:"2027-03-20", keyLabel:"สอบ/ประเมิน ป.1 (คาดการณ์)",
+   dates:[["รับสมัคร ป.1 (คาดการณ์)","ราว ก.พ. 70 · ค่าสมัคร ~1,000 บ.",true],["สอบ/ประเมิน (คาดการณ์)","ราว มี.ค. 70 · รับ ~100 คน",false],["ฝ่ายมัธยม","ส่วนใหญ่ต่อจากประถม (บุคคลภายนอกรับน้อย)",false]],
+   apps:"ผู้สมัคร ~3,000–5,000 คน/ปี", seats:"ป.1 ~100 คน · เกณฑ์อายุเข้มงวด",
+   prep:"ป.1 ประเมินความพร้อม 4 ด้าน (ภาษา/คิด/กล้ามเนื้อ/เข้าสังคม) · เกณฑ์อายุอิงเดือนเกิดตามประกาศ · ฝ่ายมัธยมเด็กประถมเดิมได้สิทธิ์ต่อ ที่นั่งสอบเข้าจากภายนอกจึงจำกัด",
+   fee:"ค่าสมัคร ~1,000 บ. · ค่าเทอมสาธิตรัฐ",
+   books:"ติวเข้ม เตรียมสอบเข้า ป.1", booklink:"https://thinkbeyondbook.com/product/1824", link:"https://www.satite.chula.ac.th"},
+
+  {name:"สาธิตเกษตร (KUS ประถม–มัธยม)", org:"มหาวิทยาลัยเกษตรศาสตร์ · บางเขน", cat:"satit", tag:"สาธิต",
+   key:"2027-03-20", keyLabel:"สอบ/ประเมิน ป.1 (คาดการณ์)",
+   dates:[["รับสมัคร ป.1 (คาดการณ์)","ราว ก.พ. 70 (สมัครออนไลน์)",true],["สอบ/ประเมิน (คาดการณ์)","ราว มี.ค. 70",false],["จำนวนรับ","~280 คน (บุคคลทั่วไป ~130)",false]],
+   apps:"ผู้สมัคร ~3,000–5,000 คน/ปี", seats:"~280 คน (โควตาทั่วไป ~130)",
+   prep:"ป.1 ประเมินความพร้อม + สัมภาษณ์ครอบครัว · เกณฑ์อายุตามประกาศ (เกิดช่วง ธ.ค.–ธ.ค.) · มีสายบุตรบุคลากร/ทั่วไปแยกโควตา · ต่อ ม.ต้น-ปลายในเครือได้",
+   fee:"ค่าเทอมสาธิตรัฐ ~หลักหมื่น/ปี",
+   books:"เตรียมสอบเข้า ป.1 (3 ทักษะ)", booklink:"https://thinkbeyondbook.com/product/2327", link:"https://www.kus.ac.th"},
+
+  {name:"สาธิต มศว ปทุมวัน — ม.1–ม.6", org:"ศรีนครินทรวิโรฒ · ปทุมวัน", cat:"satit", tag:"สาธิต",
+   key:"2027-03-06", keyLabel:"สอบเข้า ม.1 (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราว ก.พ. 70",true],["สอบเข้า ม.1 (คาดการณ์)","ราวต้น มี.ค. 70",false],["จุดเด่น","สายวิทย์-คณิตแข็ง แข่งขันสูงมาก",false]],
+   apps:"ผู้สมัคร ~3,000–8,000 คน/ปี", seats:"รับ ม.1 ตามแผน (บุคคลภายนอกแข่งเข้ม)",
+   prep:"สอบข้อเขียนคณิต-วิทย์-อังกฤษ-ไทย-สังคม ระดับแข่งขัน (เกินหลักสูตร) · ชื่อเสียงด้านวิทย์-คณิตและเข้ามหาลัยดัง · เตรียมตัวล่วงหน้าหลายปี · สมัครผ่านเว็บโรงเรียน",
+   fee:"ค่าเทอมสาธิตรัฐ (มีค่าบำรุงพิเศษ)",
+   books:"รวมโจทย์ทุกวิชาเข้า ม.1 โรงเรียนสาธิต", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://www.satitpatumwan.ac.th"},
+
+  {name:"สาธิต มศว ประสานมิตร (ประถม + มัธยม)", org:"ศรีนครินทรวิโรฒ · ม.1 & ม.4", cat:"satit", tag:"สาธิต",
+   key:null, keyLabel:"รับ ม.1 & ม.4 · สอบ ก.พ.–มี.ค.",
+   dates:[["ระดับที่รับ","ประถม · ม.1 · ม.4 (บุคคลภายนอก)",true],["วิธีคัดเลือก","สอบผ่าน 'โครงการทดสอบความพร้อมทางการเรียน'",false],["ช่วงสอบ (คาดการณ์)","ราว ก.พ.–มี.ค. 70",false]],
+   apps:"ผู้สมัคร ~3,000–6,000 คน/ปี", seats:"รับ ม.1 & ม.4 ตามแผนแต่ละปี",
+   prep:"ฝ่ายมัธยมรับ ม.1 และ ม.4 จากภายนอกผ่านการทดสอบความพร้อม · ม.4 เลือกวิชาเอก 36 แผน/50+ เอก (ดูการ์ด '🧭 วิเคราะห์ข้อสอบสาธิต' ด้านล่าง) · มีทั้งหลักสูตรปกติและ EPTP (อังกฤษ)",
+   fee:"ค่าเทอมสาธิตรัฐ · EPTP สูงกว่า",
+   books:"รวมโจทย์เข้า ม.1 โรงเรียนสาธิต", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://home.e-spsm.online"},
+
+  // ===== วิเคราะห์ข้อสอบสาธิต (ประสานมิตร — เลือกวิชาเอก 22 สาขา) =====
+  {name:"🧭 วิเคราะห์ข้อสอบสาธิต — ประสานมิตร (เลือกวิชาเอก)", org:"สาธิต มศว ประสานมิตร ฝ่ายมัธยม · 36 แผน/50+ เอก", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"อ่านก่อนเลือกวิชาเอก",
+   dates:[["โครงสร้างสอบ","วิชาสามัญ (ไทย/คณิต/วิทย์/อังกฤษ/สังคม) + วิชาเฉพาะตามเอก",true],["วิชาเฉพาะ","สายศิลป์/ดนตรี/แสดง = ปฏิบัติ+พอร์ต · สายวิทย์/วิศวะ = คณิต-วิทย์เข้ม",false],["ตัวชี้ขาด","เลือกเอกให้ตรงแวว — คะแนนวิชาเฉพาะมักถ่วงน้ำหนักสูง",false]],
+   apps:"ผู้สมัคร ~3,000–6,000 คน/ปี (รวมทุกเอก)", seats:"รับแยกโควตารายวิชาเอก",
+   prep:"📝 วิเคราะห์: สาธิตแบบเลือกวิชาเอกสอบ 2 ส่วน — (1) ความรู้พื้นฐานร่วม (2) ความถนัดเฉพาะเอก · แต่ละเอกสัดส่วนคะแนน/วิธีวัดต่างกัน · 📖 โอกาสทำหนังสือ: คู่มือแยกรายกลุ่มเอก (วิทย์/ศิลป์/ดิจิทัล/ดนตรี/วิศวะ/บริการ) — ตลาดเฉพาะทางคู่แข่งน้อย",
+   fee:"โอกาสทำสื่อ: สูง (คู่มือรายวิชาเอกยังขาด)",
+   books:"รวมโจทย์เข้า ม.1/ม.4 สาธิต", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกวิทย์-สุขภาพ (SGS·GHS·GHI·AS)", org:"ประสานมิตร · Smart/Global/Health Science · Art Science", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","SGS · GHS · GHI · วิทย์-ออกแบบสร้างสรรค์ (AS)",true],["สอบเน้น","คณิต + วิทย์ (ชีวะ/เคมี/ฟิสิกส์) + อังกฤษ",false],["AS เพิ่ม","ความคิดสร้างสรรค์/ออกแบบ + พอร์ตงานวิทย์",false]],
+   apps:"ผู้สมัคร ~1,000–2,000 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: คณิต-วิทย์ระดับเข้ม + การให้เหตุผลเชิงวิทยาศาสตร์ (scientific literacy) · GHI/GHS แตะชีววิทยา-สุขภาพ · AS ผสมวิทย์กับการออกแบบ (ต้องมีพอร์ต) · 📖 โอกาสหนังสือ: คู่มือคณิต-วิทย์เชิงวิเคราะห์ + โจทย์ scientific reasoning",
+   fee:"โอกาสทำสื่อ: สูง (สายวิทย์ตลาดใหญ่)",
+   books:"เตรียมสอบคณิต-วิทย์เข้า ม.4 Gifted/วิทย์", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกภาษา (อังกฤษ·IEM·TLIC)", org:"ประสานมิตร · English / Innovation English / Thai", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","ภาษาอังกฤษ · IEM · ภาษาไทยบูรณาการเพื่ออาชีพ (TLIC)",true],["สอบเน้น","อังกฤษ (ไวยากรณ์/อ่าน/เขียน/พูด) · ไทย (การใช้ภาษา)",false],["มักมี","สอบสัมภาษณ์/พูด + เขียนเรียงความ",false]],
+   apps:"ผู้สมัคร ~500–1,500 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: อังกฤษเน้น 4 ทักษะ + คำศัพท์-ไวยากรณ์ระดับสูง · IEM เพิ่มความคิดสร้างสรรค์/นำเสนอ · TLIC เน้นใช้ภาษาไทยเชิงอาชีพ+สื่อสาร · มักมีสัมภาษณ์ · 📖 โอกาสหนังสือ: คู่มืออังกฤษเข้าสาธิต + แนวข้อเขียน/สัมภาษณ์",
+   fee:"โอกาสทำสื่อ: สูงมาก (ภาษาตลาดกว้าง)",
+   books:"เตรียมสอบภาษาอังกฤษเข้าสาธิต/EP", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกศิลปะ-ออกแบบ (ทัศนศิลป์·ออกแบบ·แฟชั่น·จิวเวลรี่)", org:"ประสานมิตร · Visual Art / Design / Fashion / Jewelry", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","ทัศนศิลป์ · ออกแบบ · ออกแบบแฟชั่น · ออกแบบจิวเวลรี่",true],["สอบเน้น","สอบปฏิบัติวาดเส้น/ออกแบบ + แฟ้มผลงาน (พอร์ต)",false],["วัดอะไร","ทักษะวาด · ความคิดสร้างสรรค์ · การจัดองค์ประกอบ",false]],
+   apps:"ผู้สมัคร ~300–1,000 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: หัวใจอยู่ที่ 'สอบปฏิบัติ' — วาดเส้น/ออกแบบตามโจทย์ + พอร์ตโฟลิโอ + สัมภาษณ์แนวคิด · วิชาการเป็นส่วนรอง · 📖 โอกาสหนังสือ: คู่มือเตรียมพอร์ต + เทคนิควาดเส้นสอบเข้า (ตลาดเฉพาะทาง คู่แข่งน้อยมาก)",
+   fee:"โอกาสทำสื่อ: ดี (niche คู่แข่งน้อย)",
+   link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกดิจิทัล-มีเดีย (แอนิเมชั่น·DMA·Film·IMT)", org:"ประสานมิตร · Animation / Digital Media / Film / IMT", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","แอนิเมชั่น · ดิจิทัลมีเดียอาร์ต · ภาพยนตร์ดิจิทัล · IMT",true],["สอบเน้น","ความคิดสร้างสรรค์ดิจิทัล + พอร์ต/ผลงาน + สัมภาษณ์",false],["IMT เพิ่ม","ตรรกะ/พื้นฐานเทคโนโลยี-มัลติมีเดีย",false]],
+   apps:"ผู้สมัคร ~500–1,500 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: วัดไอเดีย + ทักษะดิจิทัล (วาด/ตัดต่อ/เล่าเรื่อง) ผ่านพอร์ตและโจทย์สร้างสรรค์ · IMT ผสมเทคโนโลยี+ตรรกะ · 📖 โอกาสหนังสือ/คอร์ส: เตรียมพอร์ตสายดิจิทัล + storytelling (โตตามสายครีเอเตอร์)",
+   fee:"โอกาสทำสื่อ: สูง (สายครีเอเตอร์มาแรง)",
+   link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกดนตรี-การแสดง (ศิลปะการแสดง·ดุริยางค์)", org:"ประสานมิตร · Performing Arts / Thai-Asian & Western Music", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","ศิลปะการแสดง+ภาษาเพื่อสื่อสาร · ดุริยางค์ไทย-เอเชีย · ดุริยางคศิลป์",true],["สอบเน้น","ออดิชั่น/สอบปฏิบัติ (เครื่องดนตรี/ร้อง/แสดง)",false],["วัดอะไร","ทักษะดนตรี-การแสดง + ทฤษฎีดนตรีพื้นฐาน",false]],
+   apps:"ผู้สมัคร ~200–800 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: สอบปฏิบัติ/ออดิชั่นเป็นหลัก (บรรเลง/ขับร้อง/แสดง) + ทฤษฎีดนตรี + สัมภาษณ์ · ต้องเตรียมเพลง/ชุดการแสดง · 📖 โอกาสหนังสือ: ทฤษฎีดนตรีเบื้องต้น + คู่มือเตรียมออดิชั่น (เฉพาะทางมาก)",
+   fee:"โอกาสทำสื่อ: เฉพาะทาง (นิช)",
+   link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกวิศวะ-AI-ยานยนต์ (E-AI·EAE)", org:"ประสานมิตร · Engineer-AI · Electrical & Automotive", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","วิศวกรรมปัญญาประดิษฐ์ (E-AI) · วิศวกรรมไฟฟ้า-ยานยนต์ (EAE)",true],["สอบเน้น","คณิต + ฟิสิกส์ + ตรรกะ/การคิดเชิงระบบ",false],["E-AI เพิ่ม","พื้นฐานโค้ดดิ้ง/ตรรกะคอมพิวเตอร์",false]],
+   apps:"ผู้สมัคร ~500–1,500 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: คณิต-ฟิสิกส์ระดับเข้ม + โจทย์คิดเชิงตรรกะ/ระบบ · E-AI แตะพื้นฐานการเขียนโปรแกรม/AI · 📖 โอกาสหนังสือ: คณิต-ฟิสิกส์ประยุกต์ + ตรรกะ/โค้ดดิ้งเบื้องต้น (สาย STEM/AI มาแรง)",
+   fee:"โอกาสทำสื่อ: สูง (STEM/AI มาแรง)",
+   books:"เตรียมสอบคณิต-วิทย์/ตรรกะเข้า ม.ปลาย", booklink:"https://thinkbeyondbook.com/product/5830", link:"https://home.e-spsm.online"},
+
+  {name:"วิเคราะห์ข้อสอบสาธิต · เอกบริการ-ท่องเที่ยว-อาหาร (RLT·FHCL)", org:"ประสานมิตร · Recreation-Tourism · Food & Hospitality", cat:"satit", tag:"วิเคราะห์ข้อสอบ",
+   key:null, keyLabel:"วิเคราะห์แนวข้อสอบ",
+   dates:[["วิชาเอก","นันทนาการ-ภาษาเพื่อการท่องเที่ยว (RLT) · อาหารการโรงแรม-ภาษาเพื่อสื่อสาร (FHCL)",true],["สอบเน้น","ภาษา (ไทย/อังกฤษ) + บุคลิกภาพ/สัมภาษณ์",false],["FHCL เพิ่ม","ความถนัด/ปฏิบัติสายอาหาร-บริการ",false]],
+   apps:"ผู้สมัคร ~300–1,000 คน/เอก", seats:"รับตามโควตาแต่ละเอก",
+   prep:"📝 แนวข้อสอบ: เน้นภาษา + ทักษะสื่อสาร + บุคลิกภาพ (สัมภาษณ์สำคัญ) · FHCL มีภาคปฏิบัติ/ความถนัดสายครัว-บริการ · 📖 โอกาสหนังสือ: ภาษาเพื่อการท่องเที่ยว/บริการ + เตรียมสัมภาษณ์-บุคลิกภาพ",
+   fee:"โอกาสทำสื่อ: ดี (สายอาชีพบริการโต)",
+   link:"https://home.e-spsm.online"},
+
+  {name:"สาธิตรามคำแหง (ประถม + มัธยม)", org:"มหาวิทยาลัยรามคำแหง · หัวหมาก", cat:"satit", tag:"สาธิต",
+   key:null, keyLabel:"สอบเข้า ป.1 & ม.1 · ต้นปี",
+   dates:[["ระดับที่รับ","ประถม (ป.1) · มัธยม (ม.1)",true],["วิธีคัดเลือก","สอบข้อเขียน + ประเมินตามระดับ",false],["ช่วงสอบ (คาดการณ์)","ราว ก.พ.–มี.ค. 70",false]],
+   apps:"ผู้สมัคร ~500–2,000 คน/ปี", seats:"ตามแผนรับแต่ละระดับ",
+   prep:"ฝ่ายประถมและฝ่ายมัธยมรับแยกกัน · ม.1 สอบข้อเขียนวิชาหลัก · ทำเลใจกลางฝั่งตะวันออก กทม. · ปฏิทินรับสมัครเปลี่ยนทุกปี ตามประกาศเว็บโรงเรียน",
+   fee:"ค่าเทอมสาธิตรัฐ",
+   books:"เตรียมสอบเข้า ป.1 / ม.1 สาธิต", booklink:"https://thinkbeyondbook.com/product/1824", link:"https://www.ru.ac.th"},
+
+  {name:"สาธิตละอออุทิศ (สวนดุสิต) — สายเด็กเล็ก", org:"อนุบาลรัฐแห่งแรก · หลายวิทยาเขต", cat:"satit", tag:"สาธิต",
+   key:null, keyLabel:"รับหลายช่วง/ปี (เตรียมอนุบาล–ประถม)",
+   dates:[["ระดับที่รับ","เตรียมอนุบาล · อนุบาล · ประถม",true],["วิทยาเขต","กรุงเทพฯ · นครนายก · ลำปาง · สุพรรณบุรี",false],["วิธีคัดเลือก","ประเมินความพร้อม + สัมภาษณ์ผู้ปกครอง",false]],
+   apps:"ผู้สมัคร ~1,000–3,000 คน/ปี", seats:"รับตามห้องแต่ละวิทยาเขต",
+   prep:"จุดเริ่มสายสาธิตตั้งแต่เตรียมอนุบาล · เน้นพัฒนาการเด็กปฐมวัย (ไม่เน้นวิชาการหนัก) · มีหลายวิทยาเขตให้เลือก · เหมาะปูพื้นก่อนต่อ ป.1 สาธิตอื่น",
+   fee:"ค่าเทอมตามวิทยาเขต (สาธิตรัฐ)",
+   books:"คู่มือเตรียมความพร้อมอนุบาล–ป.1", booklink:"https://thinkbeyondbook.com/product/2327", link:"https://la-orutis.dusit.ac.th"},
+
+  {name:"สาธิตธรรมศาสตร์ & สาธิตแนวสร้างสรรค์", org:"ม.ธรรมศาสตร์ (รังสิต) · ม.1–ม.6", cat:"satit", tag:"สาธิต",
+   key:null, keyLabel:"สมัคร ~ต.ค. · สอบ ~พ.ย.–ธ.ค. (คาดการณ์)",
+   dates:[["ระดับที่รับ","ม.1 และ ม.4 (หลักสูตรสร้างสรรค์)",true],["วิธีคัดเลือก","สอบ + กิจกรรมกลุ่ม/สัมภาษณ์ (เน้นคิด)",false],["ปฏิทินต่าง","รับเร็วกว่าสาธิตอื่น (ปลายปี)",false]],
+   apps:"ผู้สมัคร ~2,000–4,000 คน/ปี", seats:"รับ ม.1 & ม.4 ตามแผน",
+   prep:"หลักสูตรเน้นคิดวิเคราะห์-ตั้งคำถาม ไม่เน้นท่องจำ · คัดเลือกด้วยสอบ + กิจกรรมกลุ่ม · ค่าเทอมสูงกว่าสาธิตรัฐทั่วไป (โรงเรียนในกำกับ) · ปฏิทินสมัครเร็ว (ราว ต.ค.–ธ.ค.) ต้องตามใกล้ชิด",
+   fee:"ค่าเทอมสูง (~หลักหมื่น–แสน/ปี)",
+   books:"เตรียมสอบเข้า ม.1 สาธิต/แนวคิดวิเคราะห์", booklink:"https://thinkbeyondbook.com/product/1609", link:"https://satit.tu.ac.th"},
+
+  {name:"สาธิตภูมิภาค (พิบูลบำเพ็ญ/บูรพา · ศิลปากร · มช./มข./มอ.)", org:"สาธิตต่างจังหวัด · ครบทุกระดับ", cat:"satit", tag:"สาธิต",
+   key:null, keyLabel:"สอบ ป.1/ม.1/ม.4 · ต้นปี",
+   dates:[["ตัวอย่าง","สาธิตพิบูลบำเพ็ญ (บูรพา ชลบุรี) รับ ป.1/ม.1/ม.4",true],["หลายโครงการ","ปกติ · IEP อินเตอร์ · พหุภาษา · วิทย์-คณิต",false],["อื่นๆ","สาธิตศิลปากร · มช. · มข. · มอ. ฯลฯ",false]],
+   apps:"ผู้สมัคร ~1,000–3,000 คน/แห่ง/ปี", seats:"ตามแผนแต่ละโรงเรียน/โครงการ",
+   prep:"สาธิตในต่างจังหวัดคุณภาพสูงและแข่งน้อยกว่าส่วนกลาง · หลายแห่งมีโครงการพิเศษ (อินเตอร์/พหุภาษา/วิทย์-คณิต) · เหมาะครอบครัวต่างจังหวัด · ปฏิทิน+โควตาต่างกันแต่ละที่",
+   fee:"ค่าเทอมตามโรงเรียน/โครงการ",
+   books:"รวมโจทย์เข้า ป.1/ม.1 สาธิต", booklink:"https://thinkbeyondbook.com/product/4372", link:"https://www.st.buu.ac.th"},
+
+  // ===== โอลิมปิก / แข่งขันวิชาการ =====
+  {name:"โอลิมปิกวิชาการ สอวน. (ค่าย 1)", org:"มูลนิธิ สอวน. · 7 วิชา ทั่วประเทศ", cat:"olym", tag:"แข่งขันวิชาการ", isNew:true,
+   key:null, keyLabel:"ค่าย 1 สอบแล้ว · ค่าย 2 ~มี.ค. 70",
+   dates:[["รับสมัคร (ปี 69)","ราว มิ.ย.–ก.ค. 69 (แล้วแต่ศูนย์)",true],["สอบคัดเลือก (คาดการณ์)","ราว ส.ค. 69 (วันต่างกันตามศูนย์)",false],["7 วิชา","คณิต ฟิสิกส์ เคมี ชีวะ คอมพิวเตอร์ ดาราศาสตร์ ภูมิศาสตร์",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/ปี", seats:"เข้าค่าย 1 ~35–100 คน/วิชา/ศูนย์",
+   prep:"บันไดสู่โอลิมปิกวิชาการระดับชาติ–นานาชาติ (IMO/IPhO ฯลฯ) · สอบเข้าค่าย 1 → ค่าย 2 → ผู้แทนศูนย์/ประเทศ · รางวัลใช้ยื่น TCAS รอบพอร์ต/โควตา + ต่อยอดสอบเข้า ม.4 วิทย์ · สมัครผ่านศูนย์ สอวน. ในภูมิภาค",
+   fee:"ค่าสมัครต่อวิชาตามศูนย์ (หลักร้อย)",
+   link:"https://www.posn.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอวน"},
+
+  {name:"แข่งขันคณิต–วิทย์ (สสวท./สพฐ.) + TEDET", org:"สนามปูพื้นก่อน สอวน. · ประถม–ม.ต้น", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"หลายสนาม/ปี",
+   dates:[["สนามหลัก","แข่งขันคณิต-วิทย์ สพฐ. (ประถม–ม.ต้น)",true],["TEDET","ประเมินความถนัดคณิต-วิทย์ (ราว ส.ค.–ก.ย.)",false],["ระดับ","ป.1–ม.3 (แล้วแต่รายการ)",false]],
+   apps:"ผู้เข้าแข่ง ~100,000+ คน/ปี", seats:"รางวัล/เกียรติบัตรตามเกณฑ์",
+   prep:"สนามปูพื้นสำหรับเด็กประถม–ม.ต้น ก่อนต่อยอด สอวน. · TEDET (เกาหลี–สสวท.) วัดการคิดวิเคราะห์ · รางวัลใช้เก็บพอร์ตเข้าห้อง Gifted · ผู้ปกครองสายวิชาการนิยมมาก = ตลาดหนังสือแนวข้อสอบใหญ่",
+   fee:"ค่าสมัครตามรายการ (หลักร้อย)",
+   link:"https://www.ipst.ac.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-แข่งขันคณิตศาสตร์"},
+
+  {name:"เพชรยอดมงกุฎ & แข่งขันนานาชาติ", org:"IMC · HKIMO · SASMO · เพชรยอดมงกุฎ", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"ตามปฏิทินแต่ละรายการ",
+   dates:[["เพชรยอดมงกุฎ","คณิต/วิทย์/ภาษา/ประวัติศาสตร์ ฯลฯ",true],["เวทีนานาชาติ","IMC · HKIMO · SASMO · คณิตโลก",false],["ระดับ","ประถม–ม.ปลาย",false]],
+   apps:"ผู้เข้าแข่ง ~50,000+ คน/ปี", seats:"ถ้วยพระราชทาน / เหรียญ / ทุน",
+   prep:"เวทีสร้างชื่อ+พอร์ตระดับประเทศ/นานาชาติ · เพชรยอดมงกุฎมีหลายวิชา (รวมไทย อังกฤษ จีน ประวัติศาสตร์) · รางวัลใช้ยื่น TCAS รอบ 1 ได้ดี · ตลาดหนังสือแนวข้อสอบเฉพาะทางยังมีน้อย = โอกาสสูง",
+   fee:"ตามรายการ (บางเวทีมีค่าสมัคร)",
+   link:"https://www.obec.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-เพชรยอดมงกุฎ"},
+
+  {name:"IMSO — คณิต & วิทยาศาสตร์ โอลิมปิกประถม (นานาชาติ)", org:"สพฐ. · International Mathematics & Science Olympiad · ป.4–6", cat:"olym", tag:"แข่งขันวิชาการ", isNew:true,
+   key:null, keyLabel:"หลายรอบ/ปี (ปฏิทินเลื่อนมาเร็ว)",
+   dates:[["รอบแรก (ระดับเขตพื้นที่)","สอบ ~ต้น ส.ค. (ปี 69 จัดแล้ว)",true],["รอบสอง / ระดับประเทศ","~ก.ย.–ต.ค. (ผู้ผ่านรอบแรก)",false],["ค่าย + แข่งนานาชาติ","~พ.ย.–ธ.ค.",false],["ระดับ","ป.4–6 · แยกสายคณิต และ วิทยาศาสตร์",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/ปี (รอบแรกทั่วประเทศ)", seats:"คัดเป็นตัวแทนประเทศไทยไปแข่งเวทีนานาชาติ (ทีมเล็ก)",
+   prep:"โอลิมปิกคณิต–วิทย์ระดับประถม (ป.4–6) สาย สพฐ. · รอบแรกสอบระดับเขตพื้นที่ แข่งกันทั้งประเทศ เนื้อหาเกินหลักสูตรปกติ เน้นคิดวิเคราะห์ · ⚠️ ปฏิทินเลื่อนมาเร็ว: ปี 67 เคยสอบ มี.ค. แต่ปี 69 ขยับมา ส.ค. (เช็กวันทางการทุกปี) · คู่แข่งหลักคือแนวข้อสอบเก่า/ติวเตอร์แจกฟรี — หนังสือรวมเล่มจัดระบบ+เฉลยละเอียดยังมีน้อย = โอกาส",
+   fee:"ค่าสมัครตามเขตพื้นที่ (หลักร้อย)",
+   link:"https://imso.obec.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-แข่งขันคณิตศาสตร์"},
+
+  // ===== เตรียมทหาร – ตำรวจ =====
+  {name:"นักเรียนเตรียมทหาร (4 เหล่า)", org:"จปร. · นายเรือ · นายเรืออากาศ · นายร้อยตำรวจ", cat:"mil", tag:"ทหาร-ตำรวจ",
+   key:"2027-03-01", keyLabel:"สอบภาควิชาการ (คาดการณ์)",
+   dates:[["รับสมัคร (คาดการณ์)","ราว ธ.ค. 69–ม.ค. 70",true],["สอบรอบแรก/วิชาการ (คาดการณ์)","ราวปลาย ก.พ.–ต้น มี.ค. 70",false],["สอบเพิ่ม","พลศึกษา + ตรวจร่างกาย + สัมภาษณ์",false]],
+   apps:"ผู้สมัคร ~30,000–40,000 คน/ปี (4 เหล่ารวม)", seats:"รับ ~1,000–1,200 คน/ปี (แข่ง ~30:1)",
+   prep:"วุฒิ ม.4 (อายุ 14–18) · สอบ 5 วิชา (คณิต วิทย์ อังกฤษ ไทย สังคม) + พลศึกษา + ตรวจร่างกาย/สัมภาษณ์ · แต่ละเหล่ารับสมัครแยกกัน · จบแล้วเข้าโรงเรียนนายร้อยของเหล่า · ตลาดคู่มือใหญ่มาก ออกใหม่ทุกปี",
+   fee:"ค่าสมัครตามเหล่า (หลักร้อย)",
+   books:"คู่มือสอบเตรียมทหาร 5 วิชา", booklink:"https://thinkbeyondbook.com/product/categories/24", link:"https://www.afaps.ac.th"},
+
+  {name:"นายร้อยตำรวจ & ตำรวจชั้นประทวน", org:"สำนักงานตำรวจแห่งชาติ", cat:"mil", tag:"ทหาร-ตำรวจ", isNew:true,
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["นักเรียนนายร้อยตำรวจ","ผ่านเตรียมทหาร (เหล่า ตร.)",true],["ชั้นประทวน/สัญญาบัตร","รับสมัครเป็นรอบ (อำนวยการ/ปราบปราม)",false],["ตัวอย่างรอบ 69","ชั้นประทวน สายอำนวยการ ~800 อัตรา",false]],
+   apps:"ผู้สมัคร ~50,000–100,000 คน/ปี", seats:"ตามอัตราแต่ละสายงาน",
+   prep:"เส้นทางตำรวจ: นายร้อยตำรวจ (ผ่านเตรียมทหาร) หรือสอบตรงชั้นประทวน/สัญญาบัตร (วุฒิ ม.6/ปวช./ป.ตรี) · สอบความรู้ความสามารถทั่วไป + กฎหมาย + ภาษา · คู่มือสอบตำรวจขายดีอันดับต้นๆ ของไทย",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบตำรวจ (ประทวน/สัญญาบัตร)", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://admission.rpca.ac.th"},
+
+  {name:"นักเรียนจ่า / ช่างฝีมือทหาร / พยาบาลทหาร-ตำรวจ", org:"วุฒิ ม.3–ม.6 สายทหาร-ตำรวจ", cat:"mil", tag:"ทหาร-ตำรวจ",
+   key:null, keyLabel:"ตามรอบแต่ละเหล่า",
+   dates:[["นักเรียนจ่า","จ่าอากาศ · ชุมพลทหารเรือ · นายสิบ ทบ.",true],["ช่างฝีมือทหาร","วุฒิ ม.3/ม.6 สายช่าง",false],["พยาบาลทหาร-ตำรวจ","วิทยาลัยพยาบาลกองทัพ/ตำรวจ",false]],
+   apps:"ผู้สมัคร ~10,000–50,000 คน/ปี", seats:"ตามอัตราแต่ละสถาบัน",
+   prep:"ทางเลือกสายทหาร-ตำรวจที่วุฒิ ม.3/ม.6 · เรียนจบมีงานราชการรองรับ · พยาบาลทหาร/ตำรวจนิยมมากในหมู่นักเรียนหญิงสายสุขภาพ · หลายสถาบัน = หลายคู่มือเฉพาะทาง",
+   fee:"ค่าสมัครตามสถาบัน",
+   books:"คู่มือสอบนักเรียนจ่า/พยาบาลทหาร-ตำรวจ", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.rtaf.mi.th"},
+
+  // ===== รัฐวิสาหกิจ / งานมั่นคง =====
+  {name:"กลุ่มการไฟฟ้า / พลังงาน (กฟผ./กฟน./กฟภ./ปตท.)", org:"รัฐวิสาหกิจ · สวัสดิการดี", cat:"soe", tag:"รัฐวิสาหกิจ", isNew:true,
+   key:null, keyLabel:"รับสมัครเป็นรอบทั้งปี",
+   dates:[["กฟผ. (ปี 69)","รับ 500+ อัตรา (ส่วนกลาง+ภูมิภาค)",true],["กฟน. (MEA)","รับ ~206 อัตรา",false],["กฟภ. (PEA)/ปตท.","เปิดรับเป็นรอบ วุฒิ ปวช.–ป.ตรี",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"กฟผ. รับ 500+ · กฟน. 206 · กฟภ. หลายอัตรา",
+   prep:"งานมั่นคง สวัสดิการดี = ดีมานด์สูงมาก · สอบความรู้ความสามารถทั่วไป + ความรู้เฉพาะตำแหน่ง + ภาษาอังกฤษ + บางแห่งวัดทัศนคติ · วุฒิ ปวช.–ป.ตรี · คู่มือแนวข้อสอบขายซ้ำทุกปี",
+   fee:"ค่าสมัครตามประกาศ (หลักร้อย)",
+   books:"คู่มือสอบรัฐวิสาหกิจ/พนักงานราชการ", booklink:"https://thinkbeyondbook.com/product/categories/67", link:"https://www.egat.co.th"},
+
+  {name:"แบงก์รัฐ & ขนส่ง (ธ.ก.ส./ออมสิน/กรุงไทย/รฟท.)", org:"ธนาคารรัฐ · สาธารณูปโภค", cat:"soe", tag:"รัฐวิสาหกิจ", isNew:true,
+   key:null, keyLabel:"รับสมัครเป็นรอบทั้งปี",
+   dates:[["🆕 กำลังเปิด (ก.ค. 69)","ธนาคารออมสิน รับ ม.3–ป.ตรี หลายตำแหน่ง",true],["ธนาคารรัฐอื่น","ธ.ก.ส. · กรุงไทย · SME (เปิดเป็นรอบ)",false],["ขนส่ง/สาธารณูปโภค","รฟท. · ทางด่วน (EXAT) · การประปา",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"ตามอัตราแต่ละองค์กร",
+   prep:"แบงก์รัฐเปิดสอบบ่อย (นิติกร บัญชี การเงิน พนักงานปฏิบัติการ) · เน้นความรู้เฉพาะตำแหน่ง + คณิต-เหตุผล + ภาษาอังกฤษ + ความรู้เศรษฐกิจ · ตลาดผู้ใหญ่วัยทำงาน กำลังซื้อสูง",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบธนาคาร/รัฐวิสาหกิจ + บัญชี-การเงิน", booklink:"https://thinkbeyondbook.com/product/categories/13", link:"https://www.baac.or.th"},
+
+  // ===== สอบวัดระดับภาษา (จีน · ญี่ปุ่น · เกาหลี) =====
+  {name:"HSK / HSKK — ภาษาจีน", org:"วัดระดับภาษาจีนมาตรฐาน", cat:"lang", tag:"ภาษาที่ 3",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ระดับ","HSK 1–6 (ระบบใหม่ 3.0 มี 1–9)",true],["รอบสอบ","หลายรอบ/ปี (กระดาษ+คอม) ทั่วไทย",false],["ใช้ทำอะไร","เรียนต่อจีน/ทุน/สมัครงานสายจีน",false]],
+   apps:"ผู้สอบ ~30,000–50,000 คน/ปีในไทย", seats:"ไม่จำกัด (สอบได้หลายรอบ)",
+   prep:"ภาษาจีนดีมานด์พุ่งตามธุรกิจจีน-ไทย · HSK ใช้ยื่นเรียนต่อ/ทุนจีน/สมัครงาน · มีทั้ง HSK (เขียน) และ HSKK (พูด) · ตลาดหนังสือเรียนจีน+ติว HSK กำลังโตแรง ต่อยอดคู่หมวดต่างประเทศได้ดี",
+   fee:"ค่าสอบตามระดับ (หลักร้อย–พัน)",
+   link:"https://www.chinesetest.cn", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-HSK"},
+
+  {name:"JLPT — ภาษาญี่ปุ่น", org:"เจแปนฟาวน์เดชั่น / OJSAT", cat:"lang", tag:"ภาษาที่ 3",
+   key:null, keyLabel:"2 รอบ/ปี (ก.ค. · ธ.ค.)",
+   dates:[["ระดับ","N5 – N1",true],["รอบสอบ","ครั้งที่ 1 (ก.ค.) · ครั้งที่ 2 (ธ.ค.)",false],["สมัครล่วงหน้า","ราว 2–3 เดือนก่อนสอบ",false]],
+   apps:"ผู้สอบ ~20,000–40,000 คน/ปีในไทย", seats:"ไม่จำกัด",
+   prep:"มาตรฐานวัดภาษาญี่ปุ่นทั่วโลก · N3+ ใช้สมัครงานบริษัทญี่ปุ่น/เรียนต่อ · สอบปีละ 2 รอบ (ก.ค./ธ.ค.) ต้องสมัครล่วงหน้า · ฐานผู้เรียนญี่ปุ่นในไทยใหญ่และมั่นคง",
+   fee:"ค่าสอบตามระดับ",
+   link:"https://www.jlpt.jp", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-JLPT"},
+
+  {name:"TOPIK — ภาษาเกาหลี", org:"โตตามกระแส K-content", cat:"lang", tag:"ภาษาที่ 3", isNew:true,
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ระดับ","TOPIK I (1–2) · TOPIK II (3–6)",true],["ใช้ทำอะไร","เรียนต่อเกาหลี/EPS แรงงาน/ทุน",false],["กระแส","โตตาม K-pop/ซีรีส์เกาหลี",false]],
+   apps:"ผู้สอบ ~10,000–20,000 คน/ปีในไทย", seats:"ไม่จำกัด",
+   prep:"TOPIK ใช้เรียนต่อ/ทำงานเกาหลี (รวม EPS แรงงาน) · แบ่ง TOPIK I และ II · กระแส K-pop/ซีรีส์ดันผู้เรียนหน้าใหม่ต่อเนื่อง · ตลาดหนังสือเกาหลีในไทยยังใหม่ = โอกาสจับก่อนอิ่มตัว",
+   fee:"ค่าสอบตามรอบ",
+   link:"https://www.topik.go.kr", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-TOPIK"},
+
+  {name:"ภาษายุโรป (DELF ฝรั่งเศส · Goethe เยอรมัน · DELE สเปน)", org:"วัดระดับภาษายุโรป (CEFR)", cat:"lang", tag:"ภาษาที่ 3",
+   key:null, keyLabel:"สอบเป็นรอบ/ปี",
+   dates:[["ฝรั่งเศส","DELF/DALF (Alliance Française)",true],["เยอรมัน","Goethe-Zertifikat (Goethe-Institut)",false],["สเปน","DELE (Instituto Cervantes)",false]],
+   apps:"ผู้สอบ ~2,000–5,000 คน/ปีในไทย", seats:"ไม่จำกัด",
+   prep:"วัดระดับภาษาที่ 3 สายยุโรป (CEFR A1–C2) · ใช้เรียนต่อ/ทำงาน/ทุนยุโรป · ฐานผู้เรียนเล็กกว่าจีน-ญี่ปุ่น-เกาหลีแต่โตต่อเนื่อง · ตลาดหนังสือยังน้อย = โอกาส",
+   fee:"ค่าสอบตามระดับ/สถาบัน",
+   books:"เตรียมสอบภาษาฝรั่งเศส/เยอรมัน/สเปน", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://www.institutfrancais-thailande.com"},
+
+  // ===== ใบอนุญาตการเงิน / ประกัน =====
+  {name:"ใบอนุญาตผู้แนะนำการลงทุน (IC License)", org:"ตลาดหลักทรัพย์ฯ · ก.ล.ต. รับรอง", cat:"fin", tag:"ใบอนุญาต",
+   key:null, keyLabel:"สอบได้ทั้งปี (คอมพิวเตอร์)",
+   dates:[["ระดับ","IC Plain (P1) · IC Complex (P2/P3)",true],["จัดสอบ","SET/ตลาดหลักทรัพย์ฯ จองรอบได้ทั้งปี",false],["ต่อยอด","IP · CFP · AFPT",false]],
+   apps:"ผู้สอบ ~30,000–50,000 คน/ปี", seats:"ไม่จำกัด (ผ่าน = ได้ใบ)",
+   prep:"ใบเบิกทางสายการเงิน-การลงทุน · คนขายกองทุน/ตราสาร/ที่ปรึกษาการเงินต้องมี IC · สอบผ่านคอมพิวเตอร์ จองรอบได้ทั้งปี · ตลาดผู้ใหญ่ทำงาน + ต้องอบรมต่ออายุ = ซื้อซ้ำสูง",
+   fee:"ค่าสอบตามหลักสูตร (หลักร้อย–พัน)",
+   link:"https://www.set.or.th", pin:["ร้านคู่มือ IC/ประกัน","https://www.singlelicenseman.com/"]},
+
+  {name:"ตัวแทน / นายหน้าประกันภัย (คปภ.)", org:"ระบบสอบ IIQE · สอบทุกเดือน", cat:"fin", tag:"ใบอนุญาต", isNew:true,
+   key:null, keyLabel:"สอบทุกเดือน (หลายรอบ)",
+   dates:[["ประเภท","ตัวแทน/นายหน้า ประกันชีวิต + วินาศภัย",true],["ระบบสอบ","IIQE (คปภ.) จองออนไลน์ทั้งปี",false],["ต่ออายุ","ต้องอบรม/สอบต่อใบเป็นระยะ",false]],
+   apps:"ผู้สอบ ~50,000+ คน/ปี (ทุกเดือน)", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)",
+   prep:"คนขายประกัน/นายหน้าทุกคนต้องมีใบอนุญาต คปภ. · สอบผ่านระบบ IIQE เปิดหลายรอบทุกเดือน · มีทั้งชีวิต วินาศภัย ตัวแทน นายหน้า (หลายใบ) · ฐานคนขายประกันในไทยใหญ่มาก + ต่ออายุ = ตลาดซื้อซ้ำมหาศาล",
+   fee:"ค่าสอบตามประเภทใบอนุญาต",
+   link:"https://www.oic.or.th", pin:["ร้านคู่มือ IC/ประกัน","https://www.singlelicenseman.com/"]},
+
+  {name:"CFP / AFPT — นักวางแผนการเงิน", org:"สมาคมนักวางแผนการเงินไทย (TFPA)", cat:"fin", tag:"ใบอนุญาต",
+   key:null, keyLabel:"สอบเป็นรอบ (หลายฉบับ)",
+   dates:[["ระดับ","AFPT (ที่ปรึกษา) → CFP (เต็มรูปแบบ)",true],["สอบ","4 ฉบับ (วางแผน/ลงทุน/ประกัน/ภาษี-มรดก)",false],["ต่อยอด","ที่ปรึกษาการเงิน/Private Banking",false]],
+   apps:"ผู้สอบ ~2,000–5,000 คน/ปี", seats:"ไม่จำกัด (ผ่านครบ = ได้คุณวุฒิ)",
+   prep:"คุณวุฒิวิชาชีพการเงินระดับสูง (ต่อยอดจาก IC) · สอบสะสม 4 ฉบับ + ประสบการณ์ · ต้องการในสายที่ปรึกษาการเงิน/ธนาคาร · คู่มือเฉพาะทาง คู่แข่งน้อย",
+   fee:"ค่าสอบต่อฉบับ (หลักพัน)",
+   books:"คู่มือ CFP/วางแผนการเงิน + ลงทุน", booklink:"https://thinkbeyondbook.com/product/categories/13", link:"https://www.tfpa.or.th"},
+
+  {name:"ผู้สอบบัญชีภาษีอากร (TA)", org:"กรมสรรพากร", cat:"fin", tag:"ใบอนุญาต",
+   key:null, keyLabel:"สอบเป็นรอบ/ปี",
+   dates:[["คุณสมบัติ","วุฒิบัญชี · เป็นผู้ตรวจสอบ/รับรองบัญชี",true],["ขอบเขต","รับรองงบห้างหุ้นส่วน/นิติบุคคลเล็ก",false],["ต่อยอด","อาชีพอิสระ/สำนักงานบัญชี",false]],
+   apps:"ผู้สอบ ~2,000–4,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)",
+   prep:"ใบอนุญาตผู้สอบบัญชีภาษีอากร (TA) โดยกรมสรรพากร · สอบบัญชี + ภาษีอากร + กฎหมาย · ระดับรองจาก CPA แต่เปิดกว้างกว่า · เหมาะสายบัญชี/สำนักงานบัญชี",
+   fee:"ค่าสอบตามประกาศสรรพากร",
+   books:"คู่มือสอบ TA/บัญชี-ภาษี", booklink:"https://thinkbeyondbook.com/product/categories/13", link:"https://www.rd.go.th"},
+
+  // ===== เทรนด์หนังสือมาแรง (อ่านสัญญาณ + ทำนาย 6–12 เดือน) =====
+  {name:"โรแมนซ์แฟนตาซี (Romantasy) สาย BookTok", org:"คลื่นนักอ่าน Gen Z จาก TikTok", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"พีคต่อเนื่อง 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","#BookTok ดันโรแมนซ์แฟนตาซีขายทั่วโลก+ไทย",true],["7 สายย่อยมาแรงปี 2026","Romantasy(อันดับ 1) · Rom-Com · Slow Burn · Second Chance · Healing · Dark Romance · Diversity",false],["กลุ่มเป้าหมาย","Gen Z หญิง 15–28 ปี · ตลาดหนังสือไทยแตะ ~2 หมื่นล้าน",false]],
+   prep:"📖 มุมทำหนังสือ: นิยายแปล/ไทยแนวโรแมนซ์ + ปกสวยสะสม + special edition ขอบสี · Romantasy ยังครองอันดับ 1 จาก BookTok · ปี 2026 แตกสายย่อยชัด — Dark Romance & Slow Burn มาแรงเพิ่ม · Healing เน้น healthy relationship · Gen Z ครองสัดส่วนนักซื้อสูงสุด (สัปดาห์หนังสือครั้งล่าสุดเงินสะพัด 500 ล้าน+) · ทำเป็นซีรีส์/บอกซ์เซ็ต ปั้นแฟนคลับ",
+   fee:"โอกาสสูง · คู่แข่งไทยยังไม่หนาแน่น",
+   link:"https://www.jamsai.com/blog-details/community-booktok/"},
+
+  {name:"Healing & จิตวิทยาพัฒนาตัวเอง", org:"สายฮีลใจ · สโตอิก · นิสัยเล็กๆ", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"เอเวอร์กรีน · โตต่อเนื่อง (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","คอนเทนต์ฮีลใจ/สุขภาพจิตพุ่งทุกแพลตฟอร์ม",true],["ช่วงพีค (คาดการณ์)","ขายได้ตลอด เร่งช่วงต้นปี/สอบ",false],["กลุ่มเป้าหมาย","วัยเรียน–วัยทำงาน 18–40 ปี",false]],
+   prep:"📖 มุมทำหนังสือ: จิตวิทยาเชิงบวก จัดการอารมณ์ ความวิตกกังวล burnout + แนวสโตอิก/สร้างนิสัย (atomic-habits style) · เล่มบางอ่านง่าย ปกอบอุ่น ตั้งราคากลาง · ต่อยอดเป็นซีรีส์ธีมฮีลใจ",
+   fee:"โอกาสสูง · ตลาดใหญ่ แต่ต้องมีจุดต่าง",
+   link:"https://www.eq-archives.com/stories/booktok-trend"},
+
+  {name:"AI & ทักษะดิจิทัลใช้จริง", org:"ChatGPT · สร้างรายได้ · ทำงานเร็วขึ้น", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"หน้าต่างทอง 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","คอนเทนต์สอน AI/ทำเงินด้วย AI ไวรัลต่อเนื่อง",true],["ช่วงพีค (คาดการณ์)","ยังโตแรง แต่ต้องรีบจับก่อนอิ่มตัว",false],["กลุ่มเป้าหมาย","วัยทำงาน ฟรีแลนซ์ เจ้าของธุรกิจ",false]],
+   prep:"📖 มุมทำหนังสือ: คู่มือใช้ AI ทำงาน/ทำคอนเทนต์/หารายได้แบบจับมือทำ (prompt สำเร็จรูป) · เนื้อหาต้องอัปเดตไว ทำเป็นซีรีส์รายอาชีพ (ครู แม่ค้า สายครีเอเตอร์) · หน้าต่างขายกำลังเปิด ควรออกเร็ว",
+   fee:"โอกาสสูงมาก · แต่เนื้อหาเก่าเร็ว",
+   link:"https://www.naiin.com/product/detail/603996"},
+
+  {name:"Girls' Love (GL/ยูริ) & วายภาคใหม่", org:"ซับคัลเจอร์ที่โตเร็วที่สุด", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"กำลังมาแรง 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","ซีรีส์ GL ไทยดังทั้งใน-ต่างประเทศ ดันนิยายต้นทาง",true],["ช่วงพีค (คาดการณ์)","GL กำลังไต่ขึ้น (วายยังแข็งแรง)",false],["กลุ่มเป้าหมาย","Gen Z–Millennial ทุกเพศ",false]],
+   prep:"📖 มุมทำหนังสือ: นิยาย GL (หญิง-หญิง) และวายภาคใหม่ที่พล็อตแน่น + ปกสะสม + ผูกกับซีรีส์/แพลตฟอร์มอ่านออนไลน์ · GL คือช่องว่างที่คู่แข่งยังน้อยกว่าวาย · จับกระแสจอฉายเป็นตัวเร่งยอด",
+   fee:"โอกาสสูง · GL คู่แข่งยังน้อย",
+   link:"https://www.jamsai.com/blog-details/community-booktok/"},
+
+  {name:"การเงินส่วนบุคคล & เกษียณเร็ว (FIRE)", org:"มินิมอลเงิน · ลงทุน · หนี้", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"โตตามเศรษฐกิจ 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","คอนเทนต์ออมเงิน/ลงทุน/ปลดหนี้ยอดวิวสูง",true],["ช่วงพีค (คาดการณ์)","เร่งช่วงต้นปี + จังหวะตลาดผันผวน",false],["กลุ่มเป้าหมาย","First jobber–วัยทำงาน 22–45 ปี",false]],
+   prep:"📖 มุมทำหนังสือ: วางแผนเงินฉบับเริ่มต้น ออม-ลงทุน-ปลดหนี้ + แนว FIRE/อิสรภาพการเงิน + ภาษี · เชื่อมกับหมวดใบอนุญาต IC ได้ · เล่มเข้าใจง่ายมีเวิร์กชีต ตั้งราคากลาง-สูง",
+   fee:"โอกาสสูง · ตลาดใหญ่ ต้องเล่าให้ง่าย",
+   link:"https://www.naiin.com/product/detail/573425"},
+
+  {name:"สายมู · ไพ่ · ดูดวง", org:"ความเชื่อ-จิตวิญญาณสไตล์ไทย", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"พีคช่วงปลายปี–ต้นปี (คาดการณ์)",
+   dates:[["สัญญาณโซเชียล","ดูดวง/ไพ่ยิปซี/มูเตลูฮิตต่อเนื่องทุกปี",true],["ช่วงพีค (คาดการณ์)","เร่งแรง พ.ย.–ก.พ. (ปีใหม่/ตรุษจีน)",false],["กลุ่มเป้าหมาย","หญิงเป็นหลัก ทุกช่วงวัย",false]],
+   prep:"📖 มุมทำหนังสือ: คู่มือไพ่ยิปซี/ไพ่ออราเคิล เลขศาสตร์ ฮวงจุ้ย ดูดวงประจำปี · ทำเป็นสินค้าตามฤดู (ออกก่อนปีใหม่/ตรุษจีน) + บันเดิลกับไพ่/ของสะสม · มาร์จิ้นดี ลูกค้าซื้อซ้ำรายปี",
+   fee:"โอกาสดี · ทำเป็นสินค้าตามฤดูกาล",
+   link:"https://www.longtungirl.com/13211"},
+
+  // ===== เทรนด์วัฒนธรรม / กระแสตอนนี้ (คน · แบรนด์ · อาหาร · เพลง · กิจกรรม · ช่วงวัย) =====
+  {name:"อาหาร & เครื่องดื่มมาแรง (มัทฉะ · พิสตาชิโอ · เผือก)", org:"GrabFood 5 เทรนด์อาหาร 2026", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"พีคทั้งปี · ต่อเนื่อง 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณ","GrabFood: มัทฉะ-พิสตาชิโอ-เผือก ครองตลาดปี 69",true],["ดาวรุ่ง","อาหารฮาลาลกำลังซื้อสูง · ผู้บริโภคเน้นความคุ้มค่า",false],["กลุ่มเป้าหมาย","วัยรุ่น–วัยทำงาน สายคาเฟ่",false]],
+   prep:"💡 โอกาสต่อยอด: หนังสือสูตร/เปิดคาเฟ่ธีมมัทฉะ-พิสตาชิโอ-เผือก, เมนูฮาลาล, คู่มือทำธุรกิจเครื่องดื่ม · คอนเทนต์รีวิว-พิกัดร้าน · สินค้าตามธีมสี",
+   fee:"โอกาสดี · ตลาด F&B ~6.6 แสนล้าน",
+   link:"https://www.forbesthailand.com/news/marketing/more-than-taste-identity-drives-food-trends-in-2026"},
+
+  {name:"กิจกรรม & กีฬาสายเฮลตี้ (วิ่ง · HYROX · พิคเคิลบอล)", org:"สายออกกำลัง + ไลฟ์สไตล์", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"พีคช่วงปลายปี–ต้นปี (คาดการณ์)",
+   dates:[["สัญญาณ","'วิ่งแลกของ' ไวรัล · HYROX ฟิตเนสมาแรง",true],["ดาวรุ่ง","พิคเคิลบอล · งานวิ่งมาราธอนทั่วประเทศ",false],["กลุ่มเป้าหมาย","วัยทำงาน 25–45 สายเฮลตี้",false]],
+   prep:"💡 โอกาสต่อยอด: คู่มือวิ่ง/เทรนนิ่ง HYROX, โภชนาการนักกีฬา, อุปกรณ์-เสื้อวิ่ง, อีเวนต์+ของที่ระลึก · ค่านิยมใหม่ 'โชว์เพซวิ่งมากกว่าแบรนด์เนม'",
+   fee:"โอกาสดี · ผูกกับอีเวนต์ได้ตลอดปี",
+   link:"https://www.marketingoops.com/reports/industry-insight/hyrox-fitness-trend-thailand/"},
+
+  {name:"T-POP & เพลงมาแรง (RADAR · วงเดบิวต์ใหม่)", org:"คลื่นลูกใหม่วงการเพลงไทย", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"กำลังพุ่ง 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณ","Spotify RADAR Thailand 2026 ดัน 8 ศิลปินใหม่",true],["ดาวรุ่ง","วงเดบิวต์ FAVIQ · Cheris · iZ ฯลฯ",false],["กลุ่มเป้าหมาย","Gen Z–วัยรุ่น แฟนคลับไอดอล",false]],
+   prep:"💡 โอกาสต่อยอด: โฟโต้บุ๊ก/แฟนบุ๊กศิลปิน, ไดอารี่-ปฏิทินไอดอล, ของสะสมแฟนคลับ (merch), คอนเทนต์จัดอันดับเพลง · แฟนด้อมจ่ายหนักและซื้อซ้ำ",
+   fee:"โอกาสสูง · แฟนด้อมกำลังซื้อแรง",
+   link:"https://music.trueid.net/th-th/detail/rQe8WvOxqaGk"},
+
+  {name:"อาร์ตทอย & กล่องสุ่ม (Labubu · POP MART)", org:"ปรากฏการณ์ของสะสมระดับโลก", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"ยังแรงต่อ 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณ","กระแสคลั่ง Labubu · กล่องสุ่มยังฮิตปี 69",true],["ดาวรุ่ง","อาร์ตทอยแบรนด์ใหม่ + IP ศิลปินไทย",false],["กลุ่มเป้าหมาย","Gen Z–Millennial นักสะสม",false]],
+   prep:"💡 โอกาสต่อยอด: อาร์ตบุ๊ก/แคตตาล็อกนักสะสม, ปั้นคาแรกเตอร์-IP ของตัวเอง, สินค้า blind box, คอนเทนต์รีวิว/ราคาแรร์ · IP ไทยมีโอกาสโตตามกระแส",
+   fee:"โอกาสสูง · มาร์จิ้นของสะสมดี",
+   link:"https://www.thairath.co.th/money/business_marketing/trends/2875630"},
+
+  {name:"Wellness & บิวตี้สายยั่งยืน (Healthspan)", org:"2026 ปีทองของ Wellness", cat:"trend", tag:"เทรนด์",
+   key:null, keyLabel:"เมกะเทรนด์ · โตระยะยาว (คาดการณ์)",
+   dates:[["สัญญาณ","'Beauty Healthspan' สวย-แข็งแรง-ยั่งยืน",true],["ดาวรุ่ง","Longevity · คนไทยลงทุนสุขภาพ ~3,000 บ./เดือน",false],["กลุ่มเป้าหมาย","วัยทำงาน–สูงวัย ทุกเพศ",false]],
+   prep:"💡 โอกาสต่อยอด: หนังสือสุขภาพองค์รวม/ชะลอวัย/อาหารเสริมภูมิ, สกินแคร์เชิงวิทยาศาสตร์, สมุดบันทึกสุขภาพ · เชื่อมกับหมวด Soft Skill/จิตวิทยาได้",
+   fee:"โอกาสสูงมาก · ตลาดสุขภาพ-ความงามโตแรง",
+   link:"https://www.marketingoops.com/reports/health-and-beauty-trends-2026/"},
+
+  {name:"Gen Alpha (เด็กยุค AI) — ความสนใจ", org:"เกิด ~2556–2568 · สมรภูมิใหม่", cat:"trend", tag:"ช่วงวัย",
+   key:null, keyLabel:"ลงทุนล่วงหน้า 6–12 เดือน (คาดการณ์)",
+   dates:[["สัญญาณ","แบรนด์แห่จับ Gen Alpha ตลาดใหม่",true],["ความสนใจ","เกม/คลิปสั้น · เรียนรู้ผ่านจอ · ของเล่นสะสม",false],["ผู้ตัดสินใจซื้อ","พ่อแม่ Gen Y (จ่ายเพื่อลูก)",false]],
+   prep:"💡 โอกาสต่อยอด: หนังสือเด็กอินเทอร์แอกทีฟ/STEM/โค้ดดิ้ง, สื่อเสริมพัฒนาการ+AI, เวิร์กช็อป · เชื่อมหมวดสอบเข้าโรงเรียนเด็กได้ตรงๆ",
+   fee:"โอกาสสูง · พ่อแม่ยุคใหม่จ่ายเพื่อลูก",
+   link:"https://www.clisk.co.th/news/marketing-to-gen-alpha"},
+
+  {name:"Gen Z (วัยรุ่น–เฟิร์สจ็อบเบอร์) — ค่านิยม", org:"'Meaning Generation' ยุค AI", cat:"trend", tag:"ช่วงวัย",
+   key:null, keyLabel:"กระแสหลักตอนนี้ (คาดการณ์)",
+   dates:[["สัญญาณ","ช็อปเน้นคุ้มค่า/ค่าส่งฟรี · คอนเทนต์นำการซื้อ",true],["ค่านิยม","'ความหมาย' > 'ความสำเร็จ' · ใส่ใจสุขภาพจิต",false],["ความกังวล","ความมั่นคงอาชีพยุค AI",false]],
+   prep:"💡 โอกาสต่อยอด: หนังสือหางาน/ทักษะ AI/การเงินฉบับวัยเริ่มทำงาน, จิตวิทยา-ฮีลใจ, แพลนเนอร์ · ราคาเข้าถึงง่าย ดีไซน์จัด ขายผ่าน TikTok/โซเชียล",
+   fee:"โอกาสสูง · ต้องคุ้มค่า + คอนเทนต์แรง",
+   link:"https://thestandard.co/the_secret_sauce/the-meaning-generation-8-trends-2026/"},
+
+  {name:"สูงวัยแอคทีฟ (Silver / Longevity) — ความสนใจ", org:"สังคมสูงวัย + ใช้จ่ายสุขภาพ", cat:"trend", tag:"ช่วงวัย",
+   key:null, keyLabel:"เมกะเทรนด์ระยะยาว (คาดการณ์)",
+   dates:[["สัญญาณ","คนไทยลงทุนสุขภาพเฉลี่ย ~3,000 บ./เดือน",true],["ความสนใจ","ชะลอวัย · ท่องเที่ยว · ธรรมะ · งานอดิเรก",false],["กำลังซื้อ","สูง (Gen X–Boomer มีเงินเก็บ)",false]],
+   prep:"💡 โอกาสต่อยอด: หนังสือสุขภาพผู้สูงวัย/บำรุงสมอง/อาหาร, ธรรมะ-จิตใจ, งานอดิเรก (ปลูกต้นไม้/ถ่ายรูป), ตัวหนังสือใหญ่อ่านสบาย · ตลาดที่คนมองข้ามแต่กำลังซื้อสูง",
+   fee:"โอกาสดี · คู่แข่งยังน้อย กำลังซื้อสูง",
+   link:"https://www.marketingoops.com/reports/health-and-beauty-trends-2026/"},
+
+  {name:"TCAS70 — ลงทะเบียน myTCAS", org:"ทปอ. (Dek70 เข้าเรียนปี 2570)", cat:"th", tag:"สอบในไทย", isNew:true,
+   key:null, keyLabel:"ลงทะเบียนเปิดแล้ว · รอบ 1 ปิด ~พ.ย.–ธ.ค. 69",
+   dates:[["เปิดลงทะเบียน myTCAS","15 ก.ค. 69 (09.00 น.)",true],["สอบ TGAT/TPAT2-5","30 ม.ค.–1 ก.พ. 70",false],["TPAT1 กสพท","13 ก.พ. 70",false]],
+   fee:"<b>ลงทะเบียนฟรี</b> · ทำครั้งเดียวใช้ได้ทุกรอบ", apps:"ผู้เข้าระบบ ~300,000–400,000 คน/ปี", seats:"รับตามโควตาแต่ละมหาลัย (รวมทุกรอบ)", prep:"ใช้บัตรประชาชน + อีเมล ยืนยันตัวตนผ่าน ThaiD · ต้องลงทะเบียนก่อนถึงสมัครสอบ/ยื่นคะแนนได้", books:"คู่มือเรียน/สอบ ม.ปลาย เตรียม Dek70 ล่วงหน้า", booklink:"https://thinkbeyondbook.com/product/categories/24", link:"https://www.mytcas.com"},
+
+  {name:"สอบตุลาการศาลปกครองชั้นต้น", org:"สำนักงานศาลปกครอง", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดรับเป็นรอบ (ติดตามประกาศ)",
+   dates:[["รับสมัคร","15 มิ.ย.–24 ก.ค. 69",true]],
+   apps:"ผู้สมัคร ~2,000–10,000 คน/รอบ", seats:"ตามอัตราว่าง (จำนวนน้อย แข่งสูง)", prep:"ต้องจบนิติศาสตร์ + มีประสบการณ์ทางกฎหมายตามเกณฑ์ · สอบข้อเขียนกฎหมายมหาชน/ปกครอง + สัมภาษณ์ · เป็นสายงานเฉพาะทางกฎหมาย", fee:"ตามประกาศศาลปกครอง", books:"หนังสือกฎหมายและภาษี", booklink:"https://thinkbeyondbook.com/product/categories/44", link:"https://www.admincourt.go.th"},
+
+  {name:"สตง. — สอบบรรจุข้าราชการ", org:"สำนักงานการตรวจเงินแผ่นดิน", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดรับเป็นรอบ (ติดตามประกาศ)",
+   dates:[["รับสมัคร","30 มิ.ย.–20 ก.ค. 69",true],["เงื่อนไข","ต้องผ่าน ภาค ก ก.พ. · 8 อัตรา",false]],
+   apps:"ผู้สมัคร ~5,000–20,000 คน/รอบ", seats:"8 อัตรา (รอบนี้)", prep:"ต้องผ่าน ภาค ก ก.พ. ก่อน + วุฒิ ป.ตรีสาขาตามประกาศ · สอบ ภาค ข ความรู้เฉพาะตำแหน่ง (ตรวจสอบ/บัญชี/กฎหมาย) + ภาค ค สัมภาษณ์", fee:"วุฒิ ป.ตรี ตามประกาศ", books:"คู่มือสอบเข้ารับราชการ (อื่นๆ) + ภาค ก", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.audit.go.th"},
+
+  {name:"มทร.ธัญบุรี — พนักงานมหาวิทยาลัย", org:"มหาวิทยาลัยเทคโนโลยีราชมงคลธัญบุรี", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดรับเป็นรอบ (ติดตามประกาศ)",
+   dates:[["รับสมัคร","13–24 ก.ค. 69",true],["เงื่อนไข","ไม่ต้องผ่าน ก.พ. · 14 อัตรา",false]],
+   apps:"ผู้สมัคร ~2,000–10,000 คน/รอบ", seats:"14 อัตรา (รอบนี้)", prep:"ไม่ต้องผ่าน ก.พ. · วุฒิ ป.ตรี/โท ตามตำแหน่ง · สอบความรู้เฉพาะตำแหน่ง + สัมภาษณ์ · บางตำแหน่งสอบปฏิบัติ/ภาษาอังกฤษ", fee:"วุฒิ ป.ตรี/โท", books:"คู่มือสอบบรรจุเข้าทำงาน/พนักงานราชการ", booklink:"https://thinkbeyondbook.com/product/categories/67", link:"https://www.rmutt.ac.th"},
+
+  {name:"กรมประชาสัมพันธ์ — บรรจุข้าราชการ", org:"กรมประชาสัมพันธ์", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดรับเป็นรอบ (ติดตามประกาศ)",
+   dates:[["รับสมัคร","26 มิ.ย.–16 ก.ค. 69",true],["เงื่อนไข","15 อัตรา",false]],
+   apps:"ผู้สมัคร ~2,000–10,000 คน/รอบ", seats:"15 อัตรา (รอบนี้)", prep:"ต้องผ่าน ภาค ก ก.พ. + วุฒิ ป.ตรีตามตำแหน่ง (นักสื่อสาร/นักประชาสัมพันธ์ ฯลฯ) · สอบ ภาค ข ความรู้เฉพาะ + ภาค ค สัมภาษณ์", fee:"ตามประกาศ", books:"คู่มือสอบเข้ารับราชการ (อื่นๆ)", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.prd.go.th"},
+
+  {name:"กรมคุมประพฤติ — รับสมัครพนักงานราชการ", org:"กระทรวงยุติธรรม · ไม่ต้องผ่าน ภาค ก", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดรับเป็นรอบ (ติดตามประกาศ)",
+   dates:[["รับสมัคร","20 ก.ค.–13 ส.ค. 69",true],["วุฒิ","ปวช./ปวส./ป.ตรี หลายสาขา",false],["เงื่อนไข","ไม่ต้องผ่าน ภาค ก · เงินเดือน 18,150",false]],
+   apps:"ผู้สมัคร ~2,000–5,000 คน/รอบ", seats:"หลายอัตรา (ตามประกาศ)",
+   prep:"ไม่ต้องผ่าน ภาค ก ก.พ. · สอบความรู้ความสามารถเฉพาะตำแหน่ง + สัมภาษณ์ · วุฒิ ปวช.–ป.ตรี เงินเดือนเริ่ม 18,150 · เหมาะคนอยากเริ่มงานราชการสายยุติธรรมโดยไม่ต้องมี ภาค ก",
+   fee:"ตามประกาศกรมคุมประพฤติ",
+   books:"คู่มือสอบเข้ารับราชการ (อื่นๆ)", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.probation.go.th"},
+
+  {name:"ครูผู้ช่วย (สอบบรรจุครู สพฐ.)", org:"สพฐ./กศจ. · สนามใหญ่ที่สุดสายการศึกษา", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดสอบเป็นรอบ/ปี",
+   dates:[["รอบทั่วไป","สอบแข่งขันบรรจุครูผู้ช่วย (หลายวิชาเอก)",true],["รอบกรณีพิเศษ","ครูอัตราจ้าง (รับสมัคร 8–14 พ.ค. 69)",false],["เกณฑ์","วุฒิครู + ใบอนุญาตประกอบวิชาชีพครู",false]],
+   apps:"ผู้สมัคร ~100,000–200,000 คน/ปี (แข่งสูงมาก)", seats:"ตามอัตราว่างแต่ละเขต/วิชาเอก",
+   prep:"สอบ ภาค ก (ความรู้ทั่วไป+กฎหมายการศึกษา) + ภาค ข (วิชาเอก+วิชาชีพครู) + ภาค ค สัมภาษณ์ · ต้องมีใบอนุญาตครู · แยกตามวิชาเอก+เขตพื้นที่ · ตลาดคู่มือใหญ่มาก",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบครูผู้ช่วย + วิชาเอก", booklink:"https://thinkbeyondbook.com/product/categories/129", link:"https://www.kruwandee.com"},
+
+  {name:"ท้องถิ่น (อปท. — กสถ.)", org:"กรมส่งเสริมการปกครองท้องถิ่น", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดสอบเป็นรอบ (ภาค ก+ข+ค)",
+   dates:[["ครอบคลุม","เทศบาล · อบต. · อบจ. ทั่วประเทศ",true],["ปี 69","บัญชีเรียกบรรจุ + ตรวจตำแหน่งว่างผ่าน LCR",false],["ตำแหน่ง","นักวิเคราะห์ · การเงิน · ช่าง · ครู · ทั่วไป",false]],
+   apps:"ผู้สมัคร ~200,000–400,000 คน/รอบ", seats:"หลายพันอัตราทั่วประเทศ",
+   prep:"สอบ ภาค ก (ความสามารถทั่วไป+ไทย+อังกฤษ+ท้องถิ่น) + ภาค ข ความรู้เฉพาะตำแหน่ง + ภาค ค สัมภาษณ์ · สนามใหญ่ระดับเดียวกับ ก.พ. · คู่มือขายดีมาก",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบท้องถิ่น/พนักงานส่วนท้องถิ่น", booklink:"https://thinkbeyondbook.com/product/categories/131", link:"https://www.dla.go.th"},
+
+  {name:"กรมบังคับคดี — สอบบรรจุข้าราชการ", org:"กระทรวงยุติธรรม", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดรับเป็นรอบ",
+   dates:[["รอบนี้","สอบแข่งขันบรรจุ ~11 อัตรา",true],["เงื่อนไข","ต้องผ่าน ภาค ก ก.พ.",false],["ตำแหน่ง","นิติกร / เจ้าพนักงาน ฯลฯ",false]],
+   apps:"ผู้สมัคร ~5,000–20,000 คน/รอบ", seats:"~11 อัตรา (รอบนี้)",
+   prep:"ต้องผ่าน ภาค ก ก.พ. + วุฒิตามตำแหน่ง · สอบ ภาค ข ความรู้เฉพาะ (กฎหมายบังคับคดี/แพ่ง) + ภาค ค สัมภาษณ์",
+   fee:"ตามประกาศ",
+   books:"หนังสือกฎหมาย + คู่มือสอบราชการ", booklink:"https://thinkbeyondbook.com/product/categories/44", link:"https://www.led.go.th"},
+
+  {name:"กรมสรรพากร — สอบบรรจุข้าราชการ", org:"กระทรวงการคลัง · สนามใหญ่", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดสอบเป็นรอบ (รอบล่าสุด 1,808 อัตรา)",
+   dates:[["รอบล่าสุด","รับ 1,808 อัตรา (นักวิชาการ/เจ้าพนักงาน)",true],["เงื่อนไข","ต้องผ่าน ภาค ก ก.พ. · วุฒิ ปวช.–ป.ตรี",false],["ตำแหน่ง","ภาษี/บัญชี/ทั่วไป",false]],
+   apps:"ผู้สมัคร ~50,000–100,000 คน/รอบ", seats:"1,808 อัตรา (รอบล่าสุด)",
+   prep:"ต้องผ่าน ภาค ก ก.พ. + สอบ ภาค ข ความรู้เฉพาะ (ประมวลรัษฎากร/ภาษี/บัญชี) + ภาค ค สัมภาษณ์ · หนึ่งในสนามราชการที่รับเยอะสุด · คู่มือขายดี",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบกรมสรรพากร + ภาค ก", booklink:"https://thinkbeyondbook.com/product/categories/130", link:"https://www.rd.go.th"},
+
+  {name:"ปลัดอำเภอ (กรมการปกครอง)", org:"กระทรวงมหาดไทย · สายปกครอง", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"รับสมัคร มี.ค.–เม.ย. (รอบปี 69)",
+   dates:[["รับสมัคร (ปี 69)","16 มี.ค.–6 เม.ย. 69 · 70 อัตรา",true],["เงื่อนไข","ต้องผ่าน ภาค ก · วุฒิ ป.ตรี (นิติ/รัฐศาสตร์ ฯลฯ)",false],["จุดเด่น","แข่งขันสูงสุดสายมหาดไทย",false]],
+   apps:"ผู้สมัคร ~30,000–50,000 คน/รอบ", seats:"70 อัตรา (รอบปี 69)",
+   prep:"สายอาชีพในฝันของนักรัฐศาสตร์/นิติ · ต้องผ่าน ภาค ก + สอบข้อเขียนความรู้เฉพาะ (กฎหมายปกครอง/มหาดไทย) + สัมภาษณ์ · แข่งขันดุมาก",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบปลัดอำเภอ/กรมการปกครอง", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.dopa.go.th"},
+
+  {name:"สำนักงานศาลยุติธรรม — สอบบรรจุ", org:"เจ้าพนักงานศาล/นิติกร", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดสอบเป็นรอบ",
+   dates:[["รอบปี 69","สมัคร 19 พ.ค.–10 มิ.ย. 69",true],["เงื่อนไข","วุฒิ ป.ตรี · เงินเดือน 18,150",false],["ตำแหน่ง","เจ้าพนักงานศาล/นิติกร/ทั่วไป",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"ตามอัตราว่างแต่ละรอบ",
+   prep:"สอบความรู้ความสามารถทั่วไป + กฎหมาย (วิ.แพ่ง/อาญา/ระเบียบศาล) + สัมภาษณ์ · งานมั่นคงสายยุติธรรม · บางตำแหน่งไม่ต้องผ่าน ภาค ก",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบศาลยุติธรรม + กฎหมาย", booklink:"https://thinkbeyondbook.com/product/categories/44", link:"https://www.coj.go.th"},
+
+  {name:"กรมราชทัณฑ์ — สอบบรรจุ", org:"กระทรวงยุติธรรม · ไม่ต้องผ่าน ภาค ก", cat:"gov", tag:"ราชการ", isNew:true,
+   key:null, keyLabel:"เปิดสอบเป็นรอบ",
+   dates:[["รอบปี 69","ป.ตรีทุกสาขา · เงินเดือน 18,150",true],["เงื่อนไข","ไม่ต้องผ่าน ภาค ก ก.พ.",false],["ตำแหน่ง","เจ้าพนักงานราชทัณฑ์ (มีทดสอบร่างกาย)",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"ตามอัตราว่างแต่ละรอบ",
+   prep:"ไม่ต้องผ่าน ภาค ก · สอบความรู้เฉพาะ + ทดสอบสมรรถภาพร่างกาย + สัมภาษณ์ · วุฒิ ป.ตรีทุกสาขา · เหมาะคนอยากเริ่มราชการเร็ว",
+   fee:"ค่าสมัครตามประกาศ",
+   books:"คู่มือสอบเข้ารับราชการ (อื่นๆ)", booklink:"https://thinkbeyondbook.com/product/categories/132", link:"https://www.correct.go.th"},
+
+  {name:"TGAT / TPAT (2–5)", org:"ทปอ. — TCAS70", cat:"th", tag:"สอบในไทย", isNew:true,
+   key:"2027-01-30", keyLabel:"สอบ 30 ม.ค.–1 ก.พ. 70",
+   dates:[["สอบ TGAT/TPAT2-5","30 ม.ค.–1 ก.พ. 70 (คอม)",true],["รับสมัคร","4–10 พ.ย. 69",false],["ประกาศผล","ราว ก.พ. 70",false]],
+   fee:"≈ 140 บ./วิชา", apps:"TGAT ผู้สมัคร ~200,000–300,000 คน/ปี", seats:"ไม่จำกัด (เป็นคะแนนยื่น ไม่ใช่ที่นั่ง)", prep:"TGAT = สื่อสารอังกฤษ+คิดเหตุผล+สมรรถนะทำงาน · TPAT2-5 = ถนัดเฉพาะ (ศิลป์/วิทย์-วิศวะ/สถาปัตย์/ครู) · ยื่นได้ทุกรอบ 2-4", books:"คู่มือเรียน/สอบ ม.ปลาย + แนวข้อสอบเข้ามหาลัย", booklink:"https://thinkbeyondbook.com/product/categories/24", link:"https://www.mytcas.com"},
+  {name:"TPAT1 วิชาเฉพาะ กสพท", org:"กสพท — TCAS70", cat:"th", tag:"สอบในไทย", isNew:true,
+   key:"2027-02-13", keyLabel:"สอบ 13 ก.พ. 70",
+   dates:[["สอบ","13 ก.พ. 70",true],["รับสมัคร","1–20 ก.ย. 69",false],["ประกาศผล","ราว มี.ค. 70",false]],
+   fee:"ตามประกาศ กสพท", apps:"ผู้สมัคร ~40,000-50,000 คน/ปี", seats:"รับ ~2,300+ ที่นั่ง (แพทย์~1,170)", prep:"3 พาร์ท: เชาวน์ปัญญา + จริยธรรมแพทย์ + ทักษะเชื่อมโยง · ใช้ยื่น กสพท (แพทย์/ทันต/เภสัช/สัตว) คู่กับ A-Level", books:"คู่มือติวเข้ม ม.ปลาย สายวิทย์-สุขภาพ", booklink:"https://thinkbeyondbook.com/product/categories/24", link:"https://www9.si.mahidol.ac.th"},
+  {name:"A-Level (7 วิชา)", org:"ทปอ. — TCAS70", cat:"th", tag:"สอบในไทย", isNew:true,
+   key:"2027-03-14", keyLabel:"สอบ 13–15 มี.ค. 70",
+   dates:[["สอบ","13–15 มี.ค. 70",true],["รับสมัคร","14–20 ม.ค. 70",false],["ประกาศผล","ราว เม.ย. 70",false]],
+   fee:"≈ 100 บ./วิชา", apps:"ผู้สมัคร ~200,000–300,000 คน/ปี", seats:"ไม่จำกัด (เป็นคะแนนยื่นรอบ 3)", prep:"เลือกสอบตามคณะ: คณิต1/2, ฟิสิกส์, เคมี, ชีวะ, สังคม, ไทย, อังกฤษ, วิทย์ประยุกต์, ภาษาต่างประเทศ · เป็นคะแนนหลักรอบ 3 Admission", books:"คู่มือเรียน/สอบ ม.ปลาย — ครบทุกวิชา A-Level", booklink:"https://thinkbeyondbook.com/product/categories/24", link:"https://www.mytcas.com"},
+  {name:"IELTS", org:"British Council / IDP", cat:"inter", tag:"ต่างประเทศ",
+   key:null, keyLabel:"เปิดตลอดปี",
+   dates:[["รอบสอบ","ตลอดปี เลือกวันได้",true],["รูปแบบ","คอมพิวเตอร์ (ตั้งแต่ 22 มี.ค. 69)",false],["สนามสอบ","22 ศูนย์ 12 จังหวัด",false]],
+   fee:"<b>~7,xxx–8,xxx บาท</b> (ยืนยันกับผู้จัด)", apps:"ทั่วโลก ~4,000,000 ครั้ง/ปี · ไทย ~30,000–50,000", seats:"ไม่จำกัด (สอบได้ไม่จำกัดครั้ง)", prep:"4 ทักษะ: ฟัง-อ่าน-เขียน-พูด · ป.ตรีมัก 6.0-6.5 / ป.โท 6.5-7.0 · สายแพทย์/กฎหมายอาจ 7.0+ ทุกพาร์ท · ผลอยู่ได้ 2 ปี", books:"เตรียมสอบ TOEIC/TOEFL/IELTS/TU-GET/CU-TEP", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://ielts.idp.com/thailand/test-dates"},
+  {name:"TOEFL iBT", org:"ETS", cat:"inter", tag:"ต่างประเทศ",
+   key:null, keyLabel:"เปิดตลอดปี",
+   dates:[["รอบสอบ","170+ วัน/ปี + Home Edition",true],["รูปแบบใหม่","สเกลใหม่ 21 ม.ค. 69",false],["ทราบผล","~4–6 วัน",false]],
+   fee:"<b>~6,xxx–7,xxx บาท</b> (จ่ายผ่าน ETS)", apps:"ทั่วโลก ~1,000,000+ ครั้ง/ปี", seats:"ไม่จำกัด (สอบได้ไม่จำกัดครั้ง)", prep:"4 ทักษะเหมือน IELTS · US มหาลัยท็อป 90-100+ · สเกลใหม่ 1-6 (ปี 69) · ผลอยู่ได้ 2 ปี · US มักนิยม TOEFL มากกว่า", books:"เตรียมสอบ TOEIC/TOEFL/IELTS/TU-GET/CU-TEP", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://www.ets.org/toefl"},
+  {name:"SAT / GRE", org:"College Board / ETS", cat:"inter", tag:"ต่างประเทศ",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["รอบสอบ","หลายรอบ/ปี จองผ่านเว็บ",false],["หมายเหตุ","เช็ค deadline มหาลัยปลายทาง",false]],
+   fee:"ตามอัตราผู้จัด (USD)", apps:"ทั่วโลก ~1,000,000+ ครั้ง/ปี", seats:"ไม่จำกัด", prep:"SAT = คณิต + อ่าน-เขียน (ยื่น ป.ตรี US) · GRE = Verbal + Quant + Writing (ยื่น ป.โท/เอก) · เช็กคะแนนขั้นต่ำแต่ละมหาลัย", books:"TBX เตรียมสอบ GED — Best Seller สาย inter", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://satsuite.collegeboard.org"},
+
+  {name:"GED — สอบเทียบ ม.ปลาย (อเมริกัน)", org:"เทียบวุฒิ ม.6 · เข้ามหาลัยเร็ว", cat:"inter", tag:"ต่างประเทศ",
+   key:null, keyLabel:"สอบได้ตลอดปี (คอมพิวเตอร์)",
+   dates:[["4 วิชา","คณิต · วิทย์ · สังคม · ภาษาอังกฤษ (RLA)",true],["ใช้ทำอะไร","เทียบวุฒิ ม.6 · ยื่นเข้ามหาลัย (อินเตอร์/ไทย)",false],["เกณฑ์","แต่ละวิชาผ่าน 145+ · อายุ 16+",false]],
+   apps:"ผู้สอบ ~10,000–20,000 คน/ปีในไทย", seats:"ไม่จำกัด (สอบซ่อมได้)",
+   prep:"ทางลัดจบ ม.ปลายเข้ามหาลัยเร็ว · สอบคอมพิวเตอร์ที่ศูนย์ Pearson · นิยมมากในเด็กสายอินเตอร์/รีบเข้ามหาลัย · ตลาดติว/หนังสือโตแรง",
+   fee:"ค่าสอบวิชาละ ~หลักพันบาท",
+   books:"เตรียมสอบ GED (คณิต/วิทย์/สังคม/อังกฤษ)", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://ged.com"},
+
+  {name:"IGCSE / A-Level (Cambridge)", org:"หลักสูตรอังกฤษ · เข้ามหาลัยทั่วโลก", cat:"inter", tag:"ต่างประเทศ",
+   key:null, keyLabel:"สอบปีละ 2–3 รอบ (มี.ค./มิ.ย./ต.ค.)",
+   dates:[["IGCSE","เทียบ ม.ต้น-ปลาย · เลือกรายวิชา",true],["A-Level","ระดับสูง · ยื่นเข้ามหาลัย UK/ทั่วโลก",false],["ศูนย์สอบ","British Council · โรงเรียนอินเตอร์",false]],
+   apps:"ผู้สอบ ~5,000–15,000 คน/ปีในไทย", seats:"ไม่จำกัด (เลือกวิชา)",
+   prep:"เส้นทางหลักสูตรอังกฤษ · IGCSE → AS/A-Level · เลือกสอบรายวิชา · ใช้ยื่นมหาลัยทั่วโลกรวมหลักสูตรอินเตอร์ในไทย · ตลาดติว/หนังสือระดับพรีเมียม",
+   fee:"ค่าสอบต่อวิชา (หลักพันบาท)",
+   books:"เตรียมสอบ IGCSE/A-Level", booklink:"https://thinkbeyondbook.com/product/categories/141", link:"https://www.britishcouncil.or.th"},
+  {name:"สอบ ก.พ. ภาค ก 2569", org:"สำนักงาน ก.พ. (Paper & Pencil)", cat:"gov", tag:"ราชการ",
+   key:"2026-09-15", keyLabel:"ประกาศผล",
+   dates:[["รับสมัคร","14 ม.ค.–3 ก.พ. 69 (ปิดแล้ว)",false],["สอบข้อเขียน","5 ก.ค. 69",false],["ประกาศผล","ภายใน 15 ก.ย. 69",true]],
+   fee:"<b>ค่าสมัคร ~330 บาท</b> · 450,000 ที่นั่ง 14 ศูนย์", apps:"ผู้สมัคร ~400,000–500,000 คน/ปี", seats:"450,000 ที่นั่งสอบ · 14 ศูนย์", prep:"3 วิชา: ความสามารถทั่วไป (คณิต-เหตุผล) + ภาษาไทย + ภาษาอังกฤษ · บางระดับเพิ่มกฎหมาย · ต้องผ่านก่อนสมัคร ภาค ข ของกรมต่างๆ", books:"คู่มือสอบ ก.พ. ภาค ก (ความสามารถทั่วไป/ไทย/อังกฤษ)", booklink:"https://thinkbeyondbook.com/product/categories/130", link:"https://job3.ocsc.go.th"},
+  {name:"ก.พ. ภาค ก พิเศษ", org:"สำหรับผู้สอบผ่านส่วนราชการ", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["รับสมัคร (รอบผ่าน)","19–25 พ.ค. 69",false],["เงื่อนไข","ผ่าน ภาค ข/ค ของส่วนราชการ",false]],
+   fee:"ตามประกาศ ก.พ.", apps:"ผู้สมัคร ~1,000–5,000 คน/รอบ", seats:"ตามจำนวนผู้มีสิทธิ", prep:"สำหรับคนที่สอบผ่าน ภาค ข/ค ของส่วนราชการแล้ว แต่ยังไม่มีหนังสือรับรอง ภาค ก · เนื้อหาเหมือน ภาค ก ปกติ", books:"คู่มือสอบ ก.พ. — ทบทวน ภาค ก", booklink:"https://thinkbeyondbook.com/product/categories/130", link:"https://www.ocsc.go.th"},
+  {name:"สอบ กทม. (ข้าราชการ กทม.)", org:"สำนักงาน ก.ก.", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["ครั้งที่ 1/2569","ประกาศ 2 เม.ย. 69",false],["เงื่อนไข","ผ่าน ภาค ก กทม./ก.พ.",false]],
+   fee:"ตามประกาศ", apps:"ผู้สมัคร ~2,000–10,000 คน/รอบ", seats:"ตามอัตราว่างของ กทม. แต่ละครั้ง", prep:"ต้องมีหนังสือรับรอง ภาค ก (กทม. หรือ ก.พ.) ก่อน · จากนั้นสอบ ภาค ข ความรู้เฉพาะตำแหน่ง + ภาค ค สัมภาษณ์", books:"คู่มือสอบข้าราชการ/พนักงานส่วนท้องถิ่น", booklink:"https://thinkbeyondbook.com/product/categories/131", link:"https://webportal.bangkok.go.th"},
+
+  {name:"ใบประกอบวิชาชีพพยาบาล", org:"สภาการพยาบาล (สอบความรู้ 8 วิชา)", cat:"prof", tag:"วิชาชีพ",
+   key:"2026-11-07", keyLabel:"สอบรอบ 3/69",
+   dates:[["รอบ 1/69","21–22 มี.ค. 69",false],["รอบ 2/69","27–28 มิ.ย. 69",false],["รอบ 3/69","7–8 พ.ย. 69",true]],
+   fee:"<b>วิชาละ 200 บาท</b> · สอบปรนัย 8 วิชา", apps:"ผู้เข้าสอบ ~3,000–6,000 คน/รอบ", seats:"ไม่จำกัด (สอบผ่านเกณฑ์ = ได้ใบ)", prep:"สอบ 8 วิชา: การพยาบาลผู้ใหญ่/เด็ก/ผู้สูงอายุ/มารดา-ทารก/จิตเวช/อนามัยชุมชน + ผดุงครรภ์ + กฎหมาย-จรรยาบรรณ · ต้องจบจากสถาบันที่สภารับรอง", link:"https://www.tnmc.or.th"},
+
+  {name:"ผู้สอบบัญชีรับอนุญาต (CPA)", org:"สภาวิชาชีพบัญชี", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ครั้งที่ 62 (1/69)","สอบ มี.ค. 69",false],["ครั้งที่ 63 (2/69)","กำลังดำเนินการ",true],["รูปแบบ","สอบรายวิชา สะสมได้",false]],
+   fee:"ตามรายวิชาที่สมัคร", apps:"ผู้สมัคร ~2,000–5,000 คน/รอบ", seats:"ไม่จำกัด (ผ่านทุกวิชา = ได้ใบ)", prep:"สอบรายวิชา สะสมได้: บัญชีขั้นต้น-กลาง-สูง, ต้นทุน, สอบบัญชี, ภาษีอากร, กฎหมายธุรกิจ · ต้องฝึกงานสอบบัญชีตามเกณฑ์", books:"หนังสือบริหารธุรกิจ/บัญชี/ภาษี", booklink:"https://thinkbeyondbook.com/product/categories/13", link:"https://www.tfac.or.th"},
+
+  {name:"ใบอนุญาตทนายความ", org:"สภาทนายความฯ (ตั๋วทนาย)", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"ภาคทฤษฎี/ปฏิบัติ",
+   dates:[["รูปแบบ","ภาคทฤษฎี + ภาคปฏิบัติ + ตั๋วปี",false],["รอบสอบ","ติดตามประกาศสำนักฝึกอบรม",false]],
+   fee:"ตามประกาศสภาทนายความ", apps:"ผู้สมัคร ~5,000–10,000 คน/รุ่น", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ตั๋ว)", prep:"ต้องจบนิติศาสตร์ + ผ่านภาคทฤษฎี (กฎหมายวิธีพิจารณา/พยาน/ว่าความ) และภาคปฏิบัติ (ฝึกงาน 6 เดือน) จึงได้ตั๋วทนาย", books:"หนังสือกฎหมายและภาษี — ปูพื้นตั๋วทนาย", booklink:"https://thinkbeyondbook.com/product/categories/44", link:"https://www.lawyerscouncil.or.th"},
+
+  {name:"ใบประกอบวิชาชีพวิศวกรรม (กว.)", org:"สภาวิศวกร", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ระดับภาคีวิศวกร","สอบผ่านระบบ + สัมภาษณ์",false],["รอบสอบ","จองผ่านเว็บสภาวิศวกร",false]],
+   fee:"ตามอัตราสภาวิศวกร", apps:"ผู้สมัคร ~2,000–5,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)", prep:"ระดับภาคีวิศวกร: สอบความรู้ตามสาขา (โยธา/ไฟฟ้า/เครื่องกล/อุตสาหการ/เคมี/เหมืองแร่/สิ่งแวดล้อม) + สัมภาษณ์ · ต้องจบหลักสูตรที่สภารับรอง", link:"https://www.coe.or.th"},
+
+  {name:"ใบประกอบวิชาชีพเภสัชกรรม", org:"สภาเภสัชกรรม (สอบ 3 ขั้น)", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["รูปแบบ","MCQ + OSPE + ทักษะ",false],["รอบสอบ","ติดตามศูนย์สอบ ศ.ป.ภ.",false]],
+   fee:"ตามประกาศสภาเภสัชกรรม", apps:"ผู้เข้าสอบ ~2,000–5,000 คน/ปี", seats:"ไม่จำกัด (ผ่าน 3 ขั้น = ได้ใบ)", prep:"3 ขั้น: MCQ ความรู้ + OSPE (สถานการณ์จำลอง) + ทักษะปฏิบัติ · ครอบคลุมเภสัชกรรม-เภสัชวิทยา-กฎหมายยา · ต้องจบเภสัชศาสตร์ 6 ปี", link:"https://www.pharmacycouncil.org"},
+
+  {name:"ใบอนุญาตประกอบวิชาชีพครู", org:"คุรุสภา (ระบบอิเล็กทรอนิกส์)", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ครั้งที่ 1/69","สอบ 15–17 พ.ค. 69 (26 สนามสอบ)",false],["เกณฑ์ผ่าน","60% · มาตรฐานวิชาชีพ 5 ด้าน",false],["รูปแบบ","ใบเดียว (ยกเลิก 3 ระดับ)",true]],
+   fee:"ตามประกาศคุรุสภา", apps:"ผู้เข้าสอบ ~5,000–15,000 คน/รอบ", seats:"ไม่จำกัด (ผ่าน 60% = ได้ใบ)", prep:"สอบมาตรฐานวิชาชีพครู 5 ด้าน + วิชาเอก · เกณฑ์ผ่าน 60% · ต้องมีวุฒิทางการศึกษาที่คุรุสภารับรอง (เข้าเรียนปี 2562+)", books:"คู่มือสอบครูผู้ช่วย + มาตรฐานวิชาชีพครู", booklink:"https://thinkbeyondbook.com/product/categories/129", link:"https://www.ksp.or.th"},
+
+  {name:"ใบประกอบวิชาชีพเวชกรรม (แพทย์)", org:"ศรว. (แพทยสภา) — 3 ขั้นตอน", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["ขั้นตอนที่ 1–2","ข้อเขียน (วิทย์พื้นฐาน/คลินิก)",false],["ขั้นตอนที่ 3","ทักษะทางคลินิก (OSCE)",false],["รอบสอบ","ติดตาม ศรว. cmathai",false]],
+   fee:"ตามประกาศ ศรว.", apps:"ผู้เข้าสอบ ~2,000–4,000 คน/ปี", seats:"ไม่จำกัด (ผ่าน 3 ขั้น = ได้ใบ)", prep:"3 ขั้นตอน: ขั้น1-2 ข้อเขียน (วิทย์การแพทย์พื้นฐาน + คลินิก) + ขั้น3 OSCE ทักษะคลินิก · ต้องเรียนแพทย์ 6 ปี · จบแล้วใช้บรรจุแพทย์", link:"https://www.cmathai.org"},
+
+  {name:"ใบประกอบวิชาชีพทันตกรรม", org:"ทันตแพทยสภา", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["รูปแบบ","สอบความรู้ + ทักษะคลินิก",false],["รอบสอบ","ติดตามศูนย์ประเมินฯ",false]],
+   fee:"ตามประกาศทันตแพทยสภา", apps:"ผู้เข้าสอบ ~500–2,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)", prep:"สอบความรู้ทันตแพทยศาสตร์ + ทักษะคลินิก · ครอบคลุมทันตกรรมทั่วไป-เฉพาะทาง · ต้องจบทันตแพทย์ที่สภารับรอง", link:"https://www.dentalcouncil.or.th"},
+
+  {name:"ใบประกอบวิชาชีพสถาปัตยกรรม (ก.ส.)", org:"สภาสถาปนิก", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"หลายรอบ/ปี",
+   dates:[["ระดับภาคีสถาปนิก","สอบ + สัมภาษณ์",false],["รอบสอบ","จองผ่านเว็บสภาสถาปนิก",false]],
+   fee:"ตามอัตราสภาสถาปนิก", apps:"ผู้สมัคร ~500–3,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)", prep:"ระดับภาคีสถาปนิก: สอบความรู้ออกแบบ-โครงสร้าง-กฎหมายควบคุมอาคาร + สัมภาษณ์ · ต้องจบหลักสูตรที่สภาสถาปนิกรับรอง", link:"https://act.or.th"},
+
+  {name:"ใบประกอบวิชาชีพกายภาพบำบัด", org:"สภากายภาพบำบัด", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"ตามรอบ",
+   dates:[["รูปแบบ","สอบความรู้ตามมาตรฐานวิชาชีพ",false],["รอบสอบ","ติดตามสภากายภาพบำบัด",false]],
+   fee:"ตามประกาศสภาฯ", apps:"ผู้เข้าสอบ ~500–2,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)", prep:"สอบความรู้ตามมาตรฐานวิชาชีพ: กายวิภาค-สรีรวิทยา + เทคนิคบำบัด + จรรยาบรรณ · ต้องจบกายภาพบำบัดที่สภารับรอง", link:"https://pt.or.th"},
+
+  {name:"ผู้ช่วยพยาบาล (PN) — หลักสูตร 1 ปี", org:"มหาวิทยาลัย/วิทยาลัยพยาบาล", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"รับสมัครเข้าเรียนหลายรอบ/ปี",
+   dates:[["หลักสูตร","ประกาศนียบัตรผู้ช่วยพยาบาล 1 ปี",true],["วุฒิรับ","ม.6/เทียบเท่า (อายุ 16+)",false],["ต่อยอด","ทำงาน รพ./ดูแลผู้สูงอายุ · เรียนต่อพยาบาลได้",false]],
+   apps:"ผู้สมัคร ~500–2,000 คน/สถาบัน/ปี", seats:"รับตามแผนแต่ละสถาบัน",
+   prep:"หลักสูตรระยะสั้นสายสุขภาพที่ตลาดต้องการสูง (สังคมสูงวัย) · สอบเข้า/สัมภาษณ์ · จบมีงานรองรับ + เรียนต่อพยาบาลได้ · หลายมหาลัยเปิด",
+   fee:"ค่าเทอมตามสถาบัน", link:"https://www.tnmc.or.th"},
+
+  {name:"ใบประกอบวิชาชีพการแพทย์แผนไทย", org:"สภาการแพทย์แผนไทย", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"สอบหลายรอบ/ปี",
+   dates:[["4 ประเภท","เวชกรรมไทย · เภสัชกรรมไทย · ผดุงครรภ์ไทย · นวดไทย",true],["รูปแบบ","สอบความรู้ + ปฏิบัติตามประเภท",false],["เกณฑ์","จบหลักสูตรที่สภารับรอง",false]],
+   apps:"ผู้เข้าสอบ ~2,000–5,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์ = ได้ใบ)",
+   prep:"สอบขอใบประกอบวิชาชีพการแพทย์แผนไทย 4 ประเภท · ทฤษฎี + ปฏิบัติ · กระแสแพทย์ทางเลือก/สมุนไพรโต · ต้องจบหลักสูตรที่สภาการแพทย์แผนไทยรับรอง",
+   fee:"ค่าสอบตามประกาศ", link:"https://www.thaimed.or.th"},
+
+  // ===== SOFT SKILL =====
+  {name:"Communication & Public Speaking", org:"ทักษะสื่อสาร/พูดในที่สาธารณะ", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","อันดับต้นที่ผู้จ้างมองหาทุกสายงาน",true],["เรียนที่ไหน","Coursera · VirtualSpeech · YouTube",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"ฝึกฟังเชิงรุก + พูดต่อหน้าคน + เขียนสื่อสารชัด · ไม่มีสอบวัดผลตายตัว เน้นฝึกจริง + ขอ feedback", books:"หมวดพัฒนาการสื่อสาร", booklink:"https://thinkbeyondbook.com/product/categories/166", link:"https://www.coursera.org/courses?query=communication"},
+
+  {name:"Emotional Intelligence (EQ)", org:"ความฉลาดทางอารมณ์ · เห็นอกเห็นใจ", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","ทักษะที่ AI แทนไม่ได้",true],["เรียนที่ไหน","Coursera · TalentLMS",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"รู้จักอารมณ์ตัวเอง + เห็นอกเห็นใจผู้อื่น + จัดการความขัดแย้ง · เรียนทฤษฎีแล้วต้องฝึกในสถานการณ์จริง", books:"หมวดพัฒนาจิตใจ/จิตวิทยาพัฒนาตนเอง", booklink:"https://thinkbeyondbook.com/product/categories/168", link:"https://www.coursera.org/courses?query=emotional+intelligence"},
+
+  {name:"Adaptability & Resilience", org:"ปรับตัว/ยืดหยุ่นในยุค AI", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","ติดอันดับทักษะโตเร็ว WEF 2025",true],["เรียนที่ไหน","Coursera · LinkedIn Learning",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"ยืดหยุ่นรับการเปลี่ยนแปลง + ล้มแล้วลุกไว + เรียนรู้สิ่งใหม่เร็ว · ฝึกโดยรับงานนอก comfort zone", books:"หมวดจิตวิทยาพัฒนาตนเอง", booklink:"https://thinkbeyondbook.com/product/categories/8", link:"https://www.coursera.org/courses?query=adaptability"},
+
+  {name:"Leadership & Influence", org:"ภาวะผู้นำ · โน้มน้าวทีม", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","7 ใน 10 ทักษะโตเร็วเป็น soft skill",true],["เรียนที่ไหน","Coursera · Deel · edX",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"นำทีม + โน้มน้าว + มอบหมายงาน + ตัดสินใจ · เรียนคู่กับการลงมือทำจริงในโปรเจกต์/อาสาสมัคร", books:"หมวดพัฒนาการทำงาน", booklink:"https://thinkbeyondbook.com/product/categories/160", link:"https://www.coursera.org/courses?query=leadership"},
+
+  {name:"Critical Thinking & Problem-Solving", org:"คิดวิเคราะห์ · แก้ปัญหาเชิงสร้างสรรค์", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","Creative thinking อันดับ 4 ของโลก",true],["เรียนที่ไหน","Coursera · edX",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"วิเคราะห์ข้อมูล + แยกแยะเหตุผล + คิดทางแก้สร้างสรรค์ · ฝึกด้วยเคสจริงและตั้งคำถามเสมอ", books:"หมวดพัฒนาความคิด", booklink:"https://thinkbeyondbook.com/product/categories/167", link:"https://www.coursera.org/courses?query=critical+thinking"},
+
+  {name:"Time Management & Organization", org:"บริหารเวลา · จัดลำดับความสำคัญ", cat:"soft", tag:"Soft Skill",
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["ทำไมยอดนิยม","เพิ่ม productivity ทุกสายงาน",true],["เรียนที่ไหน","Coursera · YouTube",false]],
+   fee:"มีคอร์สฟรี–เสียเงิน", prep:"จัดลำดับความสำคัญ + วางแผน + โฟกัส · ใช้เครื่องมือ (ปฏิทิน/to-do) + วัดผลว่าทำได้จริงไหม", books:"หมวดพัฒนาการทำงาน", booklink:"https://thinkbeyondbook.com/product/categories/160", link:"https://www.coursera.org/courses?query=time+management"},
+
+  // ===== คอร์สความรู้เฉพาะทางระยะสั้น + ได้ใบ Certificate =====
+  {name:"คอร์สออนไลน์ไทย ได้ใบเซอร์ (Thai MOOC · SkillLane · MOOC มหาลัย)", org:"อัปสกิลฟรี–เสียเงิน · ได้ certificate", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้ใบเซอร์","จบคอร์สรับประกาศนียบัตร (บางคอร์สฟรี)",true],["แพลตฟอร์ม","Thai MOOC · SkillLane · Chula/Mahidol MOOC",false],["จุดเด่น","เพิ่มโปรไฟล์/สมัครงาน · เรียนจบไว",false]],
+   fee:"มีทั้งฟรีและเสียเงิน (หลักร้อย–พัน)",
+   prep:"คอร์สความรู้เฉพาะทางระยะสั้นแบบไทย เรียนออนไลน์จบแล้วได้ certificate · Thai MOOC เน้นคอม-เทคโนโลยี (ฟรี) · SkillLane มีคอร์สธุรกิจ-ดิจิทัล-ภาษา บางคอร์สร่วมมหาลัย · ใช้แนบเรซูเม่/อัปสกิลไว",
+   books:"หนังสือพัฒนาการทำงาน/ทักษะดิจิทัล", booklink:"https://thinkbeyondbook.com/product/categories/160", link:"https://thaimooc.org"},
+
+  {name:"Google / Coursera Professional Certificate", org:"Data · IT · Digital Marketing · UX · PM", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้ใบเซอร์","Professional Certificate ระดับสากล",true],["สาขายอดนิยม","Data Analytics · IT Support · UX · Project Mgmt",false],["เรียนที่","Coursera / Google (มีซับไทย)",false]],
+   fee:"สมัครสมาชิกรายเดือน (หลักร้อย–พัน)",
+   prep:"คอร์สอาชีพระดับโลก เรียนจบได้ใบรับรองใช้สมัครงานสายดิจิทัลได้จริง · ไม่ต้องมีพื้นฐาน · ใช้เวลา ~3–6 เดือน (เรียนเอง) · เหมาะคนอยากเปลี่ยนสาย/อัปสกิล",
+   link:"https://www.coursera.org/professional-certificates"},
+
+  {name:"Digital Marketing & Content Creator", org:"ยิงแอด · คอนเทนต์ · โซเชียล", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้ใบเซอร์","Google/Meta Cert + วุฒิบัตรคอร์สไทย",true],["ทักษะ","ยิงแอด FB/TikTok · SEO · ทำคอนเทนต์ · ตัดต่อ",false],["ดีมานด์","ทุกธุรกิจต้องการ · รับงานฟรีแลนซ์ได้",false]],
+   fee:"ฟรี–หลักพัน (แล้วแต่คอร์ส)",
+   prep:"สายอาชีพมาแรง เรียนสั้นได้ใบเซอร์แล้วรับงานได้เลย · ครอบคลุมยิงโฆษณา วางแผนคอนเทนต์ SEO วิเคราะห์ผล · เหมาะเจ้าของธุรกิจ/ฟรีแลนซ์/นักการตลาด",
+   books:"หนังสือการตลาด/ธุรกิจดิจิทัล", booklink:"https://thinkbeyondbook.com/product/categories/160", link:"https://skillshop.exceedlms.com"},
+
+  {name:"Data · AI · Prompt (วิเคราะห์ข้อมูล + ใช้ AI)", org:"ทักษะที่ตลาดต้องการสูงสุด", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้ใบเซอร์","Cert สาย Data/AI (Google · Microsoft ฯลฯ)",true],["ทักษะ","Excel/Power BI · SQL · Prompt · AI tools",false],["กระแส","หน้าต่างทองของตลาดแรงงานยุคนี้",false]],
+   fee:"ฟรี–หลักพัน",
+   prep:"เรียนวิเคราะห์ข้อมูล + ใช้ AI ทำงานจริง จบได้ใบรับรอง · ตั้งแต่ Excel/Power BI ถึง Prompt Engineering · ช่วยเพิ่มเงินเดือน/เปลี่ยนสาย · ต่อยอดจากหมวดเทรนด์ AI ได้",
+   link:"https://www.coursera.org/courses?query=data+analytics"},
+
+  {name:"IT / Cloud / Office Certificate", org:"Google · AWS · Microsoft · ICDL", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้ใบเซอร์","สอบผ่านได้ใบรับรองสากล",true],["สายยอดนิยม","Cloud (AWS/Google) · Cybersecurity · ICDL",false],["ใช้ทำอะไร","สมัครงาน IT · เงินเดือนดี · ยอมรับทั่วโลก",false]],
+   fee:"ค่าสอบตามใบรับรอง",
+   prep:"ใบรับรอง IT ระดับสากลที่นายจ้างยอมรับ · AWS/Google Cloud, Microsoft, ICDL (คอมพิวเตอร์พื้นฐาน) · สอบผ่านได้ cert ทันที · สาย Cloud/Security ขาดคนมาก เงินเดือนสูง",
+   link:"https://www.icdlthailand.org"},
+
+  {name:"คอร์สสายอาชีพระยะสั้น + กรมพัฒนาฝีมือแรงงาน", org:"บาริสต้า · เบเกอรี่ · นวด · เสริมสวย · ช่าง", cat:"soft", tag:"คอร์ส+Cert", cert:true,
+   key:null, keyLabel:"เรียนได้ตลอด",
+   dates:[["🎓 ได้วุฒิบัตร","กรมพัฒนาฝีมือแรงงาน (DSD) เรียนฟรี + หนังสือรับรอง",true],["สายอาชีพ","กาแฟ/บาริสต้า · เบเกอรี่-อาหาร · นวด-สปา · เสริมสวย",false],["ต่อยอด","เปิดร้าน/รับงาน · ตลาดบริการ-ท่องเที่ยวโต",false]],
+   fee:"ฟรี (รัฐ) – หลักพัน (เอกชน)",
+   prep:"คอร์สอาชีพระยะสั้นเรียนจบไว ได้วุฒิบัตร/หนังสือรับรอง · กรมพัฒนาฝีมือแรงงาน (onlinetraining.dsd.go.th) เรียนฟรี + รัฐมีโครงการ Upskill/Reskill · เหมาะเริ่มอาชีพ/เสริมรายได้",
+   books:"หนังสือทำอาหาร/เบเกอรี่/อาชีพอิสระ", booklink:"https://thinkbeyondbook.com/product/categories/160", link:"https://onlinetraining.dsd.go.th"},
+
+  // ===== มหาวิทยาลัยในไทย: เกณฑ์ยื่นคะแนน =====
+  {name:"จุฬาลงกรณ์มหาวิทยาลัย", org:"รอบ 3 Admission · สมัครผ่าน mytcas", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"รอบ Admission",
+   dates:[["ใช้คะแนนหลัก","TGAT เกือบทุกคณะ + TPAT + A-Level",true],["จำนวนรับรอบ 3","89 สาขา ~3,202 ที่นั่ง",false],["หมายเหตุ","หลายคณะมีคะแนนขั้นต่ำ · ใช้คะแนนจริง (ไม่ใช่ T-Score)",false]],
+   apps:"ผู้สมัคร ~40,000–60,000 คน/ปี", seats:"รอบ 3 ~3,202 ที่นั่ง (89 สาขา)",
+   prep:"เช็กค่าน้ำหนักรายคณะใน mytcas (TGAT 10-100%) · สายแพทย์รับผ่าน กสพท แยกต่างหาก · ต้องดูระเบียบการฉบับเต็ม", link:"https://www.mytcas.com"},
+
+  {name:"มหาวิทยาลัยธรรมศาสตร์", org:"รอบ 3 Admission · สมัครผ่าน mytcas", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"รอบ Admission",
+   dates:[["ใช้คะแนนหลัก","TGAT + TPAT + A-Level + GPAX 6 ภาค",true],["รับสมัคร","6–12 พ.ค. 69 (รอบ 3)",false],["หมายเหตุ","สายบริหาร/สังคมเน้น TGAT · SIIT ใช้ SAT/IELTS แยก",false]],
+   apps:"ผู้สมัคร ~30,000–50,000 คน/ปี", seats:"ตามโควตารายคณะ",
+   prep:"TBS ใช้ TGAT1+2+3 หลัก + A-Level คณิต1/อังกฤษ · วิศวะใช้ TGAT+TPAT3+A-Level · สายแพทย์ผ่าน กสพท", link:"https://www.mytcas.com"},
+
+  {name:"มหาวิทยาลัยมหิดล", org:"รอบ 3 Admission · สมัครผ่าน mytcas", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"รอบ Admission",
+   dates:[["ใช้คะแนนหลัก","GPAX + TGAT + TPAT + A-Level",true],["จำนวนหลักสูตร","60+ หลักสูตร จาก 21 คณะ",false],["หมายเหตุ","บางหลักสูตรไม่ใช้ GPAX ใช้คะแนนสอบล้วน",false]],
+   apps:"ผู้สมัคร ~30,000–50,000 คน/ปี", seats:"60+ หลักสูตร 21 คณะ",
+   prep:"ครอบคลุมแพทย์ศิริราช/รามา ทันตะ เภสัช วิทย์ วิศวะ ICT · แต่ละหลักสูตรเกณฑ์ต่างกัน เช็กรายคณะ", link:"https://www.mytcas.com"},
+
+  {name:"มหาวิทยาลัยเกษตรศาสตร์", org:"รอบ 3 Admission · สมัครผ่าน mytcas", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"รอบ Admission",
+   dates:[["ใช้คะแนนหลัก","TGAT + TPAT + A-Level (บางคณะไม่ใช้ A-Level)",true],["จุดเด่น","หลายคณะใช้แค่ TGAT/TPAT ยื่นได้เลย",false]],
+   apps:"ผู้สมัคร ~30,000–50,000 คน/ปี", seats:"ตามโควตารายคณะ",
+   prep:"บางคณะ (เช่น วิทย์-เทคโนฯ อาหาร) ใช้แค่ TGAT/TPAT ไม่ต้องมี A-Level · เหมาะคนคะแนน A-Level ไม่ครบ", link:"https://www.mytcas.com"},
+
+  {name:"มหาวิทยาลัยศรีนครินทรวิโรฒ (มศว)", org:"รอบ 3 Admission · สมัครผ่าน mytcas", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"รอบ Admission",
+   dates:[["ใช้คะแนนหลัก","TGAT + A-Level (ตามสาขา)",true],["รับสมัคร","6–12 พ.ค. 69 (รอบ 3)",false],["ประกาศผล","20 พ.ค. / ครั้งที่ 2: 26 พ.ค. 69",false]],
+   apps:"ผู้สมัคร ~20,000–40,000 คน/ปี", seats:"ตามโควตารายคณะ",
+   prep:"เช่น COSCI (นวัตกรรมสื่อ) ใช้ TGAT + A-Level ไทย/อังกฤษ · เช็กวิชาที่ใช้ของแต่ละสาขาให้ตรง", link:"https://www.mytcas.com"},
+
+  {name:"เกณฑ์รวม 4 รอบ TCAS (ภาพรวม)", org:"ระบบกลาง ทปอ. · ทุกมหาวิทยาลัย", cat:"uni", tag:"มหาวิทยาลัย",
+   key:null, keyLabel:"4 รอบต่อปี",
+   dates:[["รอบ 1 Portfolio","แฟ้มผลงาน + สัมภาษณ์ (ไม่สอบข้อเขียน)",false],["รอบ 2 Quota","GPAX + TGAT/TPAT + A-Level (พื้นที่/โครงการ)",false],["รอบ 3 Admission","คะแนนกลาง เลือกได้ 10 อันดับ",true],["รอบ 4 Direct","รับตรงอิสระ (ที่นั่งเหลือ)",false]],
+   apps:"ผู้เข้าระบบ ~300,000–400,000 คน/ปี", seats:"รวมทุกมหาลัยทั่วประเทศ",
+   prep:"รอบ 1-2 สมัครกับมหาลัยโดยตรง · รอบ 3-4 ผ่าน mytcas · คะแนน TGAT/TPAT/A-Level ใช้ได้ทั้ง 4 รอบ (ปีเดียวกัน)", link:"https://www.mytcas.com"},
+
+
+  // ===== เพิ่มเติม: โอลิมปิกครบ · อังกฤษในไทย · รัฐวิสาหกิจ · ทหาร · ราชการ · วิชาชีพ · ต่างประเทศ · การเงินสากล =====
+  {name:"IJSO — วิทยาศาสตร์โอลิมปิก ม.ต้น (นานาชาติ)", org:"สอวน./สสวท. · International Junior Science Olympiad", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"คัดตัวแทนช่วงกลางปี · แข่งนานาชาติปลายปี",
+   dates:[["คัดเลือกในประเทศ","ผ่าน สอวน./สสวท. (ฟิสิกส์-เคมี-ชีวะรวม)",true],["ระดับ","ม.ต้น (อายุ ≤15)",false],["แข่งนานาชาติ","~ธ.ค. (ทีมชาติ)",false]],
+   apps:"ผู้สมัคร ~5,000–15,000 คน/ปี", seats:"คัดเป็นทีมชาติ (ทีมเล็ก)",
+   prep:"โอลิมปิกวิทย์รวม 3 สาขาสำหรับ ม.ต้น · ต่อยอดจากสนามคัด สอวน./สสวท. · กลุ่มเป้าหมายคุณภาพสูง เก็บพอร์ตเข้าห้องเรียนพิเศษ/มหาลัย · หนังสือแนวข้อสอบเฉพาะ IJSO ยังน้อย = โอกาส",
+   fee:"ตามสนามคัดเลือก", link:"https://www.posn.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-โอลิมปิกวิทยาศาสตร์"},
+
+  {name:"สอวน. ค่าย 2 → ผู้แทนประเทศ (IMO·IPhO·IChO·IBO)", org:"มูลนิธิ สอวน. + สสวท. · เส้นทางเหรียญโอลิมปิกโลก", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"ค่าย 2 ~มี.ค.–เม.ย. · แข่งโลก ~ก.ค.–ส.ค.",
+   dates:[["ค่าย 1 → ค่าย 2","สอบเลื่อนค่าย (ปลายปี → ต้นปี)",true],["คัดผู้แทนประเทศ","สสวท. จัดสอบ/ค่ายเข้ม",false],["แข่งโอลิมปิกโลก","IMO/IPhO/IChO/IBO ~ก.ค.–ส.ค.",false]],
+   apps:"ผู้แข่ง ~2,000–5,000 คน/ปี (ระดับค่าย)", seats:"ผู้แทนประเทศ 4–6 คน/วิชา",
+   prep:"เส้นทางสูงสุดของสายโอลิมปิก (คณิต ฟิสิกส์ เคมี ชีวะ) · เนื้อหาลึกระดับมหาวิทยาลัย · กลุ่มเล็กแต่จริงจังมาก ยอมจ่ายหนังสือ/โจทย์ระดับสูง · คู่แข่งสำนักพิมพ์น้อยมาก = โอกาสพรีเมียม",
+   fee:"ไม่มี (ทุน สอวน./สสวท.)", link:"https://www.posn.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-โอลิมปิกวิชาการ"},
+
+  {name:"คอมพิวเตอร์โอลิมปิก (สอวน.คอม → IOI)", org:"สอวน. สาขาคอมพิวเตอร์ · International Olympiad in Informatics", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"ค่าย สอวน.คอม · แข่ง IOI ปลายปี",
+   dates:[["สอวน. คอมพิวเตอร์","ค่าย 1–2 (เขียนโปรแกรม/อัลกอริทึม)",true],["ระดับ","ม.ต้น–ม.ปลาย",false],["IOI","แข่งนานาชาติ ~ก.ค.–ส.ค.",false]],
+   apps:"ผู้สมัคร ~2,000–5,000 คน/ปี", seats:"ผู้แทนประเทศ 4 คน",
+   prep:"สายเขียนโปรแกรม/อัลกอริทึม มาแรงตามกระแส coding · ต่อยอดเข้าวิศวคอม/AI ได้ดี · หนังสือภาษาไทยแนวนี้ยังน้อยมาก เน้นโจทย์ + เฉลยโค้ด = โอกาสสูง",
+   fee:"ตามสนาม", link:"https://www.posn.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-อัลกอริทึม-เขียนโปรแกรม"},
+
+  {name:"แข่งขันคณิต–วิทย์ สพฐ. นานาชาติ ระดับ ม.ต้น", org:"สพฐ. · รอบเขตพื้นที่ → ระดับประเทศ (พี่ของ IMSO)", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"ปฏิทินเลื่อนมาเร็ว (เช็กทุกปี)",
+   dates:[["รอบแรก (เขตพื้นที่)","สอบ ~ต้น ส.ค.",true],["รอบสอง / ระดับประเทศ","~ก.ย.–ต.ค.",false],["ระดับ","ม.ต้น · คณิต และ วิทยาศาสตร์",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/ปี", seats:"คัดต่อยอดสู่เวทีนานาชาติ",
+   prep:"สนามคู่ขนานของ IMSO แต่ระดับ ม.ต้น · แข่งทั้งประเทศผ่านเขตพื้นที่ · ⚠️ ปฏิทินเดียวกับ IMSO ที่เลื่อนมา ส.ค. · หนังสือรวมเล่มจัดระบบยังน้อย = โอกาส",
+   fee:"ตามเขตพื้นที่", link:"https://imso.obec.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-แข่งขันคณิตศาสตร์"},
+
+  {name:"เวทีคณิตเอกชนนานาชาติ (SASMO·SEAMO·AMC·Kangaroo)", org:"เวทีแข่งเอกชน สมัครเองได้ · ประถม–ม.ปลาย", cat:"olym", tag:"แข่งขันวิชาการ",
+   key:null, keyLabel:"หลายเวที/ปี (สมัครเปิดกว้าง)",
+   dates:[["SASMO / SEAMO","คณิตสิงคโปร์-อาเซียน (ต้นปี–กลางปี)",true],["AMC / Math Kangaroo","คณิตสหรัฐ/ยุโรป",false],["ระดับ","ป.2–ม.6 (แยกระดับชั้น)",false]],
+   apps:"ผู้เข้าแข่ง ~30,000–60,000 คน/ปี (รวมทุกเวที)", seats:"เหรียญ/เกียรติบัตร ใช้เก็บพอร์ต",
+   prep:"เวทีเอกชนสมัครเองได้ ไม่ต้องผ่านโรงเรียน = ฐานผู้เข้าแข่งกว้างมาก · พ่อแม่สายวิชาการนิยมให้ลูกลองหลายเวที · ตลาดหนังสือเตรียมสอบใหญ่ที่สุดในกลุ่มโอลิมปิก แข่งขันปานกลาง",
+   fee:"ค่าสมัครต่อเวที (หลักร้อย–พัน)", link:"https://www.sasmo.org", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-แข่งขันคณิตศาสตร์"},
+
+  {name:"TOEIC — วัดระดับอังกฤษเพื่อสมัครงาน", org:"ETS · ใช้สมัครงาน/เลื่อนตำแหน่งในไทย", cat:"inter", tag:"ยื่นคะแนน",
+   key:null, keyLabel:"สอบได้เกือบทุกสัปดาห์ทั้งปี",
+   dates:[["รูปแบบ","ฟัง-อ่าน (Listening & Reading) 990 คะแนน",true],["ใช้ทำอะไร","สมัครงานบริษัท · เลื่อนขั้น · จบ ป.ตรีบางคณะ",false],["สอบ","ศูนย์สอบทั่วประเทศ ทั้งปี",false]],
+   apps:"ผู้สอบ ~100,000+ คน/ปีในไทย", seats:"ไม่จำกัด (สอบซ้ำได้)",
+   prep:"ตลาดใหญ่ที่สุดของอังกฤษวัดระดับในไทย · คนทำงาน/นักศึกษาจบใหม่สอบจำนวนมากทุกปี · ดีมานด์นิ่งทั้งปี ขายได้ตลอด · คู่แข่งเยอะแต่ตลาดใหญ่มาก จุดขายคือเก็งแนวข้อสอบ+เทคนิคทำเร็ว",
+   fee:"ค่าสอบ ~1,500 บาท/ครั้ง", link:"https://www.ets.org/toeic", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-TOEIC"},
+
+  {name:"CU-TEP · TU-GET · CEFR (อังกฤษยื่นมหาลัยไทย)", org:"จุฬาฯ / ธรรมศาสตร์ / กรอบ CEFR · ยื่น ป.ตรี-โท ในไทย", cat:"inter", tag:"ยื่นคะแนน",
+   key:null, keyLabel:"สอบหลายรอบ/ปี ตามศูนย์",
+   dates:[["CU-TEP","ข้อสอบอังกฤษจุฬาฯ (ยื่นเข้า/จบ)",true],["TU-GET","ข้อสอบอังกฤษธรรมศาสตร์",false],["CEFR","กรอบเทียบระดับ A1–C2 (ครู/ราชการใช้)",false]],
+   apps:"ผู้สอบ ~50,000–100,000 คน/ปี (รวมทุกสนาม)", seats:"ไม่จำกัด (สอบซ้ำได้)",
+   prep:"อังกฤษวัดระดับสำหรับยื่นเข้า/จบมหาลัยไทย + สอบครู/ราชการ (CEFR) · ดีมานด์ต่อเนื่อง · หนังสือเฉพาะ CU-TEP/TU-GET มีบางเจ้า จุดขายคือแนวข้อสอบตรงสนาม + คำศัพท์เฉพาะ",
+   fee:"ค่าสอบตามสนาม (~900–1,000 บาท)", link:"https://www.atc.chula.ac.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-CU-TEP"},
+
+  {name:"กลุ่มการประปา (กปน. / กปภ.)", org:"การประปานครหลวง · การประปาส่วนภูมิภาค", cat:"soe", tag:"รัฐวิสาหกิจ",
+   key:null, keyLabel:"รับสมัครเป็นรอบ (ตามอัตราว่าง)",
+   dates:[["ตำแหน่งเปิดบ่อย","วิศวกร · บัญชี · การเงิน · ช่างเทคนิค · ธุรการ",true],["วิชาสอบ","ความรู้ทั่วไป + ความถนัด + เฉพาะตำแหน่ง",false],["สวัสดิการ","มั่นคง สวัสดิการดี",false]],
+   apps:"ผู้สมัคร ~5,000–20,000 คน/รอบ", seats:"ตามอัตราแต่ละเขต",
+   prep:"งานรัฐวิสาหกิจสายสาธารณูปโภค มั่นคง คนสมัครเยอะ · คู่มือแกน (ความถนัด+ความรู้ทั่วไป+อังกฤษ) ใช้ร่วมกับหน่วยอื่นได้ · หนังสือเฉพาะประปายังน้อย = โอกาส",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.mwa.co.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบรัฐวิสาหกิจ"},
+
+  {name:"ไปรษณีย์ไทย & NT (สื่อสาร-โลจิสติกส์รัฐ)", org:"บ.ไปรษณีย์ไทย · บ.โทรคมนาคมแห่งชาติ (NT)", cat:"soe", tag:"รัฐวิสาหกิจ",
+   key:null, keyLabel:"รับสมัครเป็นรอบทั้งปี",
+   dates:[["ไปรษณีย์ไทย","เจ้าหน้าที่ · บุรุษไปรษณีย์ · บัญชี · IT",true],["NT","วิศวกร · IT · การตลาด · บริการลูกค้า",false],["วุฒิ","ปวช.–ป.ตรี แล้วแต่ตำแหน่ง",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"ตามอัตราว่าง",
+   prep:"รัฐวิสาหกิจสายสื่อสาร-ขนส่ง เปิดรับบ่อย วุฒิหลากหลายตั้งแต่ ปวช. · ฐานผู้สมัครกว้าง · คู่มือความรู้ทั่วไป+ความถนัด+อังกฤษใช้ร่วมได้",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.thailandpost.co.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบรัฐวิสาหกิจ"},
+
+  {name:"ทอท. (AOT) & กลุ่มการบิน-สนามบิน", org:"บ.ท่าอากาศยานไทย · สายการบิน · บริการภาคพื้น", cat:"soe", tag:"รัฐวิสาหกิจ",
+   key:null, keyLabel:"รับสมัครเป็นรอบ (แข่งขันสูง)",
+   dates:[["ทอท.","เจ้าหน้าที่สนามบิน · บริการ · IT · วิศวกร",true],["ภาคพื้น/บริการ","Ground · Cabin Crew (สายการบิน)",false],["จุดเด่น","ค่าตอบแทน/สวัสดิการสูง แข่งขันสูง",false]],
+   apps:"ผู้สมัคร ~20,000–50,000 คน/รอบ", seats:"ตามอัตราว่าง (รับน้อย-แข่งสูง)",
+   prep:"กลุ่มการบินยอดฮิต ค่าตอบแทนดี แข่งขันสูงมาก · ต้องเน้นอังกฤษ+บุคลิก+ความรู้ทั่วไป · หนังสือเตรียมสอบ ทอท./แอร์-กราวด์ ขายดีต่อเนื่อง",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.airportthai.co.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบ-ทอท"},
+
+  {name:"องค์การเภสัชกรรม & รัฐวิสาหกิจสายสุขภาพ", org:"อภ. · สภากาชาดไทย · รัฐวิสาหกิจ/องค์การมหาชนสายสุขภาพ", cat:"soe", tag:"รัฐวิสาหกิจ",
+   key:null, keyLabel:"รับสมัครเป็นรอบ",
+   dates:[["ตำแหน่ง","เภสัชกร · นักวิทย์ · ผลิต/ควบคุมคุณภาพ · ธุรการ",true],["วุฒิ","ปวส.–ป.ตรี/โท สายวิทย์-สุขภาพ",false],["สวัสดิการ","มั่นคง เหมือนราชการ",false]],
+   apps:"ผู้สมัคร ~3,000–10,000 คน/รอบ", seats:"ตามอัตราว่าง",
+   prep:"หน่วยงานสายสุขภาพที่มั่นคง คนสายวิทย์-สุขภาพสนใจมาก · คู่มือความรู้ทั่วไป+ความถนัด+เฉพาะตำแหน่งสายวิทย์ · ตลาดเฉพาะทาง คู่แข่งน้อย",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.gpo.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบรัฐวิสาหกิจ"},
+
+  {name:"นักเรียนนายร้อย จปร./นายเรือ/นายเรืออากาศ (สัญญาบัตร)", org:"รร.นายร้อย จปร. · รร.นายเรือ · รร.นายเรืออากาศ (หลังเตรียมทหาร)", cat:"mil", tag:"ทหาร-ตำรวจ",
+   key:null, keyLabel:"ต่อยอดจากเตรียมทหาร → สัญญาบัตร",
+   dates:[["เส้นทาง","เตรียมทหาร 2 ปี → นายร้อยแต่ละเหล่า",true],["จบแล้ว","นายทหารสัญญาบัตร (ร.ต.)",false],["สายตรง","บางตำแหน่งรับตรงวุฒิ ป.ตรี",false]],
+   apps:"ผู้สมัคร ~30,000–50,000 คน/ปี (รวมเตรียมทหาร)", seats:"รับจำกัดต่อเหล่า (แข่งสูง)",
+   prep:"ขั้นสัญญาบัตรหลังเตรียมทหาร + สายรับตรงวุฒิ ป.ตรี (พยาบาล/วิศวะ/แพทย์ทหาร) · กลุ่มเป้าหมายจริงจัง เตรียมตัวยาว · ตลาดหนังสือคู่มือทหารมั่นคงทุกปี",
+   fee:"ค่าสมัครตามเหล่า", link:"https://www.crma.ac.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-เตรียมทหาร"},
+
+  {name:"นายสิบตำรวจ (นสต.) & นายสิบทหาร (ประทวน)", org:"สตช. · กองทัพบก/เรือ/อากาศ · สายประทวน วุฒิ ม.6/ปวช.", cat:"mil", tag:"ทหาร-ตำรวจ",
+   key:null, keyLabel:"เปิดสอบเป็นรอบ (คนสมัครมากที่สุด)",
+   dates:[["นายสิบตำรวจ (นสต.)","วุฒิ ม.6/ปวช. · สอบข้อเขียน+พลศึกษา",true],["นายสิบทหาร","ทบ./ทร./ทอ. แต่ละเหล่า",false],["วิชาสอบ","ความรู้ทั่วไป · กฎหมาย · อังกฤษ · คณิต-ไทย",false]],
+   apps:"ผู้สมัคร ~50,000–100,000 คน/รอบ", seats:"รับหลักพัน (แข่งสูงมาก)",
+   prep:"สายประทวนวุฒิ ม.6/ปวช. = ฐานผู้สมัครใหญ่ที่สุดของสายเครื่องแบบ · คนสมัครหลักแสน/รอบ · ตลาดหนังสือคู่มือ นสต./นายสิบ ขายดีมากและต่อเนื่อง",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.policeadmission.org", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-นายสิบตำรวจ"},
+
+  {name:"วพม. แพทย์ทหาร & วิทยาลัยพยาบาลกองทัพ", org:"วิทยาลัยแพทยศาสตร์พระมงกุฎเกล้า · วพบ.กองทัพบก/เรือ/อากาศ/ตำรวจ", cat:"mil", tag:"ทหาร-ตำรวจ",
+   key:null, keyLabel:"รับผ่าน TCAS/สอบตรง ~ต้นปี",
+   dates:[["วพม.","แพทย์ทหาร (คะแนน กสพท + เงื่อนไขทหาร)",true],["วิทยาลัยพยาบาลกองทัพ","พยาบาลทหาร/ตำรวจ (ทุน+ประจำการ)",false],["จุดเด่น","เรียนฟรี/ทุน + บรรจุแน่นอน",false]],
+   apps:"ผู้สมัคร ~5,000–15,000 คน/ปี", seats:"รับจำกัด (แข่งสูงมาก)",
+   prep:"สายแพทย์-พยาบาลในเครื่องแบบ เรียนฟรี/มีทุน + บรรจุแน่นอน = แข่งขันสูงมาก · กลุ่มเป้าหมายคุณภาพสูง · คู่มือเฉพาะ วพม./วพบ. + แนวข้อสอบสัมภาษณ์ ขายได้ราคา",
+   fee:"ตามระเบียบรับสมัคร", link:"https://www.pcm.ac.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบพยาบาล"},
+
+  {name:"สายสาธารณสุข (พยาบาลวิชาชีพ / นักวิชาการ สธ.)", org:"กระทรวงสาธารณสุข · สสจ./รพ. ทั่วประเทศ", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดบรรจุบ่อย (อัตราเยอะทั่วประเทศ)",
+   dates:[["ตำแหน่ง","พยาบาลวิชาชีพ · นักวิชาการสาธารณสุข · จพ.",true],["สอบ","ภาค ก+ข+ค หรือคัดเลือกเฉพาะวิชาชีพ",false],["จุดเด่น","อัตราว่างเยอะ กระจายทุกจังหวัด",false]],
+   apps:"ผู้สมัคร ~30,000–60,000 คน/ปี", seats:"อัตราเยอะทั่วประเทศ",
+   prep:"สายสาธารณสุขบรรจุบ่อย อัตราเยอะทั่วประเทศ = ตลาดใหญ่และต่อเนื่อง · คู่มือความรู้เฉพาะวิชาชีพ (พยาบาล/สาธารณสุข) + กฎหมายสาธารณสุข ขายดี · แยกจากคู่มือ ก.พ. ทั่วไป",
+   fee:"ค่าสมัครตามประกาศ", link:"https://moph.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบพยาบาล-สาธารณสุข"},
+
+  {name:"กรมศุลกากร & กรมสรรพสามิต", org:"กระทรวงการคลัง · สายจัดเก็บภาษี/ศุลกากร", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"เปิดสอบบรรจุเป็นรอบ (แข่งขันสูง)",
+   dates:[["กรมศุลกากร","นักวิชาการศุลกากร · เจ้าพนักงาน",true],["กรมสรรพสามิต","นักวิชาการ/เจ้าพนักงานสรรพสามิต",false],["วิชาสอบ","ภาค ก + ความรู้เฉพาะ + กฎหมายภาษี",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/รอบ", seats:"ตามอัตราว่าง (แข่งสูง)",
+   prep:"หน่วยงานคลังยอดฮิต ค่าตอบแทน/สวัสดิการดี แข่งขันสูง · คู่มือต้องมีความรู้เฉพาะ+กฎหมายศุลกากร/สรรพสามิต · ตลาดเฉพาะทาง คู่แข่งน้อยกว่าคู่มือ ก.พ.",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.customs.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบราชการ-ศุลกากร"},
+
+  {name:"อัยการผู้ช่วย (สนง.อัยการสูงสุด)", org:"สำนักงานอัยการสูงสุด · สายกฎหมายชั้นสูง", cat:"gov", tag:"ราชการ",
+   key:null, keyLabel:"สอบปีละ ~1 ครั้ง (เนติ + ประสบการณ์)",
+   dates:[["คุณสมบัติ","เนติบัณฑิต + ประสบการณ์ตามสนามเล็ก/ใหญ่",true],["สอบ","ข้อเขียนกฎหมาย + สัมภาษณ์",false],["เส้นทาง","คู่ขนานกับผู้ช่วยผู้พิพากษา",false]],
+   apps:"ผู้สมัคร ~2,000–5,000 คน/ปี", seats:"รับจำกัด (แข่งสูงมาก)",
+   prep:"สายกฎหมายชั้นสูงสุด ต้องผ่านเนติบัณฑิตก่อน · กลุ่มเล็กแต่จริงจัง ยอมจ่ายหนังสือ/ธงคำตอบราคาสูง · ตลาดเฉพาะทางพรีเมียม คู่แข่งน้อย",
+   fee:"ค่าสมัครตามประกาศ", link:"https://www.ago.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-เนติบัณฑิต"},
+
+  {name:"เนติบัณฑิต (สำนักอบรมศึกษากฎหมายฯ)", org:"เนติบัณฑิตยสภา · ต่อยอดสายกฎหมาย (ผู้พิพากษา/อัยการ)", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"สอบ 2 สมัย/ปี (ภาค 1 · ภาค 2)",
+   dates:[["ภาค 1","แพ่ง · อาญา (ปลายปี)",true],["ภาค 2","วิ.แพ่ง · วิ.อาญา · กฎหมายอื่น",false],["ต่อยอด","เป็นคุณสมบัติสอบผู้พิพากษา/อัยการ",false]],
+   apps:"ผู้สมัคร ~10,000–20,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์)",
+   prep:"ด่านบังคับของสายกฎหมายก่อนไปผู้พิพากษา/อัยการ · คนเรียนนิติฯ ต้องผ่าน · ตลาดหนังสือ/ธงคำตอบเนติ ขายดีและต่อเนื่องทุกปี คู่แข่งเฉพาะทางไม่กี่เจ้า",
+   fee:"ค่าสมัคร/ค่าเรียนตามระเบียบ", link:"https://www.thethaibar.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-เนติบัณฑิต"},
+
+  {name:"นักบินพาณิชย์ (Student Pilot / CPL)", org:"สถาบันการบิน · CAAT · สายการบิน", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"สอบคัด + เรียนหลักสูตรการบิน",
+   dates:[["สอบคัดนักบิน","อังกฤษการบิน · ฟิสิกส์/คณิต · Aptitude · จิตวิทยา",true],["ใบอนุญาต","SPL → PPL → CPL",false],["จุดเด่น","ค่าตอบแทนสูง แต่ค่าเรียนสูง",false]],
+   apps:"ผู้สมัคร ~2,000–5,000 คน/ปี", seats:"รับจำกัด (แข่งสูง)",
+   prep:"อาชีพในฝันค่าตอบแทนสูง กลับมาฮิตตามการฟื้นตัวของอุตสาหกรรมการบิน · ต้องเน้นอังกฤษการบิน+ฟิสิกส์+Aptitude · หนังสือเตรียมสอบคัดนักบินเฉพาะทาง คู่แข่งน้อย = โอกาส",
+   fee:"ค่าสอบคัด/ค่าเรียนสูง", link:"https://www.caat.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบนักบิน"},
+
+  {name:"เทคนิคการแพทย์ & รังสีเทคนิค (ใบประกอบฯ)", org:"สภาเทคนิคการแพทย์ · สมาคมรังสีเทคนิค", cat:"prof", tag:"วิชาชีพ",
+   key:null, keyLabel:"สอบใบประกอบฯ ปีละหลายรอบ",
+   dates:[["เทคนิคการแพทย์","สอบขึ้นทะเบียน (Lab การแพทย์)",true],["รังสีเทคนิค","สอบใบประกอบวิชาชีพรังสี",false],["ระดับ","หลังจบ ป.ตรีวิชาชีพ",false]],
+   apps:"ผู้เข้าสอบ ~3,000–6,000 คน/ปี", seats:"ไม่จำกัด (ผ่านเกณฑ์)",
+   prep:"สายวิชาชีพสุขภาพที่ขาดแคลน มีงานรองรับแน่นอน · นักศึกษาปี 4 ต้องสอบใบประกอบฯ · คู่มือ+ข้อสอบเก็งเฉพาะทาง ดีมานด์นิ่ง คู่แข่งน้อย",
+   fee:"ค่าสอบตามสภาวิชาชีพ", link:"https://www.mtc.or.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-เทคนิคการแพทย์"},
+
+  {name:"AP & IB (หลักสูตรอินเตอร์ยื่นมหาลัยนอก)", org:"College Board (AP) · IBO (IB Diploma)", cat:"inter", tag:"ยื่นคะแนน",
+   key:null, keyLabel:"AP สอบ ~พ.ค. · IB ~พ.ค./พ.ย.",
+   dates:[["AP","สอบรายวิชา (พ.ค.) เก็บหน่วยกิตล่วงหน้า",true],["IB Diploma","หลักสูตร 2 ปี สอบปลาย ~พ.ค.",false],["ใช้ยื่น","มหาลัยสหรัฐ/ยุโรป/ทั่วโลก",false]],
+   apps:"ผู้สอบ ~3,000–8,000 คน/ปีในไทย", seats:"ไม่จำกัด",
+   prep:"กลุ่มเด็กอินเตอร์/เตรียมเรียนต่อนอก กำลังซื้อสูง · หนังสือส่วนใหญ่เป็นภาษาอังกฤษของต่างชาติ · โอกาสของ สนพ.ไทยคือสรุป/ติวเสริมภาษาไทย ตลาดเฉพาะกลุ่มพรีเมียม",
+   fee:"ค่าสอบต่อวิชา (หลักพัน)", link:"https://www.ibo.org", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-IB-AP"},
+
+  {name:"ACT & Duolingo English Test", org:"ACT Inc. · Duolingo (DET) · ทางเลือกยื่นนอก", cat:"inter", tag:"ยื่นคะแนน",
+   key:null, keyLabel:"สอบได้หลายรอบ/ปี (DET ออนไลน์ทั้งปี)",
+   dates:[["ACT","ทางเลือกแทน SAT (คณิต-อังกฤษ-วิทย์)",true],["Duolingo (DET)","สอบอังกฤษออนไลน์ ผลไว ค่าถูก",false],["ใช้ยื่น","มหาลัยสหรัฐ/นานาชาติ",false]],
+   apps:"ผู้สอบ ~2,000–5,000 คน/ปีในไทย", seats:"ไม่จำกัด (สอบซ้ำได้)",
+   prep:"ทางเลือกใหม่มาแรงแทน SAT/TOEFL — DET สอบออนไลน์ ค่าถูก ผลไว เด็กยื่นนอกนิยมขึ้นเรื่อยๆ · หนังสือ/คอร์สเฉพาะยังน้อยมาก = โอกาสจับกระแสก่อนใคร",
+   fee:"ค่าสอบตามสนาม (DET ~ถูกกว่า)", link:"https://englishtest.duolingo.com", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-SAT-ACT"},
+
+  {name:"CFA & FRM — วิชาชีพการเงินระดับสากล", org:"CFA Institute · GARP (FRM) · สายลงทุน/ความเสี่ยง", cat:"fin", tag:"การเงิน",
+   key:null, keyLabel:"CFA สอบหลายรอบ/ปี · FRM 2 รอบ/ปี",
+   dates:[["CFA","Level I–III (นักวิเคราะห์การลงทุน)",true],["FRM","Part I–II (บริหารความเสี่ยง)",false],["ภาษา","สอบเป็นภาษาอังกฤษ",false]],
+   apps:"ผู้สอบ ~2,000–5,000 คน/ปีในไทย", seats:"ไม่จำกัด (ผ่านเกณฑ์)",
+   prep:"คุณวุฒิการเงินระดับโลก คนสายแบงก์/กองทุน/ความเสี่ยงต้องการ · เนื้อหาหนักเป็นภาษาอังกฤษ · โอกาสของ สนพ.ไทยคือสรุป/ติวภาษาไทยประกอบ + คำศัพท์ ตลาดเฉพาะกลุ่มกำลังซื้อสูง",
+   fee:"ค่าสอบสูง (หลักหมื่น)", link:"https://www.cfainstitute.org", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-CFA"},
+
+
+  // ===== อัปเดตรายสัปดาห์ 25 ส.ค. 69: สนามที่ตกหล่น (ทุนรัฐบาล · ธรรมศึกษา) =====
+  {name:"ทุนรัฐบาล ก.พ. · เล่าเรียนหลวง · พสวท. · ODOS", org:"สำนักงาน ก.พ. / อว. · เส้นทางทุนเรียนต่อในและต่างประเทศ", cat:"inter", tag:"ยื่นคะแนน", isNew:true,
+   key:null, keyLabel:"ทุน ก.พ. รับสมัคร ~พ.ย.–ธ.ค.",
+   dates:[["ทุน ก.พ.","สมัคร ~พ.ย.–ธ.ค. · สอบข้อเขียน ~ต้นปี",true],["ทุนเล่าเรียนหลวง (King's)","เด็กเก่งเรียนต่อ ป.ตรี ต่างประเทศ",false],["พสวท./ODOS","ทุนสายวิทย์ · ทุนเรียนต่อรอบโลก",false]],
+   apps:"ผู้สมัคร ~10,000–30,000 คน/ปี (รวมทุกทุน)", seats:"รับจำกัดมาก (แข่งสูงสุด)",
+   prep:"เส้นทางทุนเรียนต่อระดับหัวกะทิ · สอบข้อเขียน (ความรู้ทั่วไป+เฉพาะทาง+อังกฤษ) + สัมภาษณ์ · กลุ่มเด็กเก่ง กำลังซื้อสูง · หนังสือเตรียมสอบทุน ก.พ. มีตลาดเฉพาะ คู่แข่งน้อย = โอกาส",
+   fee:"ตามประกาศ (หลายทุนฟรี)", market:{rivals:"คู่แข่งน้อย — คู่มือสอบทุน ก.พ./ทุนนอกเฉพาะทาง มีไม่กี่เจ้า",gap:"น้อย"}, link:"https://www.ocsc.go.th", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบทุน-กพ"},
+
+  {name:"ธรรมศึกษา ตรี–โท–เอก (ธรรมสนามหลวง)", org:"สนามหลวงแผนกธรรม · นักเรียนทั่วประเทศสอบพร้อมกัน", cat:"th", tag:"สอบในไทย", isNew:true,
+   key:null, keyLabel:"สอบพร้อมกันทั่วประเทศ ~พ.ย.–ธ.ค.",
+   dates:[["ระดับ","ธรรมศึกษาชั้นตรี · โท · เอก",true],["ผู้สอบ","นักเรียน ป.–ม. + ประชาชนทั่วประเทศ",false],["ใช้ทำอะไร","วุฒิธรรมศึกษา + เก็บกิจกรรม/หน่วยกิต",false]],
+   apps:"ผู้สอบ ~1,000,000+ คน/ปี (ทั่วประเทศ)", seats:"ไม่จำกัด (ผ่านเกณฑ์)",
+   prep:"สนามที่มีผู้เข้าสอบมากที่สุดแห่งหนึ่งของไทย (หลักล้านคน/ปี) เพราะโรงเรียนจัดสอบทั้งระบบ · ตลาดคู่มือ/สรุปธรรมศึกษา ตรี-โท-เอก ใหญ่และซื้อซ้ำทุกปี คู่แข่งเป็น สนพ.สายพุทธไม่กี่เจ้า = โอกาสตลาดใหญ่ที่มองข้าม",
+   fee:"ไม่มี/เล็กน้อย", market:{rivals:"คู่แข่งน้อยมาก — มีแค่ สนพ.สายพุทธ 2–3 เจ้า แต่ตลาดผู้สอบหลักล้านคน/ปี",gap:"น้อย"}, link:"https://www.gongtham.net", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-ธรรมศึกษา"},
+
+
+  // ===== อัปเดต 8 ก.ย. 69: ตำรวจสายอำนวยการ/ปราบปราม (ป.ตรี) =====
+  {name:"ตำรวจสายอำนวยการ/ปราบปราม (บุคคลภายนอก วุฒิ ป.ตรี)", org:"สตช. · รับวุฒิ ป.ตรี เป็นตำรวจชั้นสัญญาบัตร/ประทวน", cat:"mil", tag:"ทหาร-ตำรวจ", isNew:true,
+   key:null, keyLabel:"เปิดรับเป็นรอบ (อัตราเยอะปีนี้)",
+   dates:[["ตำแหน่ง","อำนวยการ · ปราบปราม · เทคนิค (วุฒิ ป.ตรี)",true],["อัตราปีนี้","สายปราบปราม ~7,550 อัตรา (บุคคลภายนอก)",false],["วิชาสอบ","ความรู้ทั่วไป · กฎหมาย · อังกฤษ · เฉพาะตำแหน่ง",false]],
+   apps:"ผู้สมัคร ~50,000–100,000 คน/รอบ", seats:"รับหลักพัน (แข่งสูงมาก)",
+   prep:"สายตำรวจวุฒิ ป.ตรี (อำนวยการ/ปราบปราม/เทคนิค) รับอัตราเยอะปีนี้ = ฐานผู้สมัครใหญ่ · ต่างจากนายสิบ (ม.6) · คู่มือเฉพาะสายอำนวยการ+กฎหมายตำรวจ ขายดีตามรอบเปิดสอบ · โอกาสจับรอบใหญ่",
+   fee:"ค่าสมัครตามประกาศ", market:{rivals:"คู่แข่งเยอะ (สถาบันติวตำรวจ) แต่ตลาดใหญ่มาก",gap:"บางส่วน"}, link:"https://www.policeadmission.org", priceza:"https://www.priceza.com/s/ราคา/หนังสือ-สอบตำรวจ"},
+];
+const stripeClass={th:"s-th",inter:"s-inter",gov:"s-gov",prof:"s-prof",soft:"s-soft",uni:"s-uni",school:"s-school",olym:"s-olym",mil:"s-mil",soe:"s-soe",lang:"s-lang",fin:"s-fin",trend:"s-trend",satit:"s-satit"};
+const tagClass={th:"tg-th",inter:"tg-inter",gov:"tg-gov",prof:"tg-prof",soft:"tg-soft",uni:"tg-uni",school:"tg-school",olym:"tg-olym",mil:"tg-mil",soe:"tg-soe",lang:"tg-lang",fin:"tg-fin",trend:"tg-trend",satit:"tg-satit"};
+const groupNames={th:"📚 สอบเข้ามหาวิทยาลัย / ในไทย",inter:"🌏 ยื่นคะแนนต่างประเทศ",gov:"🏛️ สอบราชการ",prof:"⚕️ สอบเฉพาะวิชาชีพ / ใบประกอบ",soft:"🌱 Soft Skill & คอร์สได้ใบเซอร์ (ยอดนิยม)",uni:"🎓 มหาวิทยาลัยในไทย — เกณฑ์ยื่นคะแนน",school:"🎒 สอบเข้าโรงเรียน (เตรียมอนุบาล–ม.ปลาย)",satit:"🏫 โรงเรียนสาธิต (ในกำกับมหาวิทยาลัย) — เตรียมอนุบาล–ม.ปลาย",olym:"🏅 โอลิมปิก / แข่งขันวิชาการ",mil:"🎖️ เตรียมทหาร – ตำรวจ",soe:"⚡ รัฐวิสาหกิจ / งานมั่นคง",lang:"🈶 สอบวัดระดับภาษา (จีน · ญี่ปุ่น · เกาหลี)",fin:"💳 ใบอนุญาตการเงิน / ประกัน",trend:"📈 เทรนด์ & กระแสมาแรง — หนังสือ · คน · อาหาร · เพลง · กิจกรรม · ช่วงวัย (ทำนาย 6–12 เดือน)"};
+
+function daysLeft(key){
+  if(!key) return null;
+  const today=new Date(); today.setHours(0,0,0,0);
+  const d=new Date(key+"T00:00:00");
+  return Math.round((d-today)/86400000);
+}
+function cdPill(e){
+  if(e.cat==='trend') return '<div class="cd"><span>📈 '+e.keyLabel+'</span></div>';
+  if(e.cat==='examly') return '<div class="cd"><span>🧭 '+e.keyLabel+'</span></div>'; // (legacy) รวมเข้าสาธิตแล้ว
+  if(e.cat==='soft') return '<div class="cd"><span>'+(e.cert?'🎓 เรียนจบได้ใบ Certificate':'🌱 เรียนได้ทุกเมื่อ · ทักษะติดตัว')+'</span></div>';
+  const n=daysLeft(e.key);
+  if(n===null) return '<div class="cd"><span>🔁 '+e.keyLabel+'</span></div>';
+  if(n<0) return '<div class="cd past"><span>✔ '+e.keyLabel+'ผ่านไปแล้ว</span></div>';
+  if(n===0) return '<div class="cd"><span class="n">วันนี้!</span> <span>'+e.keyLabel+'</span></div>';
+  return '<div class="cd"><span>'+e.keyLabel+'อีก</span> <span class="n">'+n+'</span> <span>วัน</span></div>';
+}
+
+// kinetic count-up สำหรับตัวเลข spotlight
+function animateNum(el,target){
+  if(isNaN(target)){el.innerHTML=target;return;}
+  let cur=0; const step=Math.max(1,Math.ceil(target/28));
+  const t=setInterval(()=>{cur+=step; if(cur>=target){cur=target;clearInterval(t);}
+    el.innerHTML=cur+'<small> วัน</small>';},22);
+}
+function animateStat(el,target){
+  let cur=0; const step=Math.max(1,Math.ceil(target/25));
+  const t=setInterval(()=>{cur+=step; if(cur>=target){cur=target;clearInterval(t);} el.textContent=cur;},25);
+}
+
+function renderSpotlight(){
+  let best=null,bestN=Infinity;
+  exams.forEach(e=>{const n=daysLeft(e.key); if(n!==null&&n>=0&&n<bestN){bestN=n;best=e;}});
+  const numEl=document.getElementById('spot-num');
+  if(!best){document.getElementById('spot-exam').textContent="ไม่มีเดดไลน์ที่กำลังนับถอยหลัง";
+    document.getElementById('spot-ev').textContent="ติดตามรอบสอบใหม่ได้เร็วๆ นี้";
+    numEl.innerHTML="🎉";return;}
+  document.getElementById('spot-exam').textContent=best.name;
+  document.getElementById('spot-ev').textContent=best.keyLabel;
+  if(bestN===0) numEl.innerHTML='วันนี้!'; else animateNum(numEl,bestN);
+}
+function renderStats(){
+  animateStat(document.getElementById('stat-total'),exams.filter(e=>e.cat!=='trend').length);
+  animateStat(document.getElementById('stat-new'),exams.filter(e=>e.isNew).length);
+  animateStat(document.getElementById('stat-soft'),exams.filter(e=>e.cat==='soft').length);
+}
+
+const area=document.getElementById('cardArea');
+// ===== ตลาด/คู่แข่ง + สถานะสำนักพิมพ์ (gap) รายหมวด (การ์ดใส่ e.market ทับได้) =====
+const marketByCat={
+  th:{rivals:"คู่แข่งเยอะมาก — แทบทุก สนพ. + สถาบันติว (Red Ocean)",gap:"มี"},
+  uni:{rivals:"คู่แข่งปานกลาง (ข้อมูลยื่นคะแนน)",gap:"มี"},
+  school:{rivals:"คู่แข่งเยอะ (สนพ.สายเด็ก + สถาบันกวดวิชา)",gap:"มี"},
+  satit:{rivals:"คู่แข่งปานกลาง (เจาะเฉพาะสาธิตดัง)",gap:"บางส่วน"},
+  olym:{rivals:"คู่แข่งน้อย — niche เฉพาะทาง (โอกาสสูง)",gap:"น้อย"},
+  gov:{rivals:"Red Ocean — คู่แข่งเยอะมาก (Se-Ed · ศูนย์หนังสือจุฬาฯ · สถาบันติว)",gap:"มี"},
+  mil:{rivals:"คู่แข่งเยอะ (สถาบันกวดวิชาทหาร-ตำรวจ)",gap:"มี"},
+  soe:{rivals:"คู่แข่งปานกลาง–เยอะ (สถาบันติวงานรัฐ)",gap:"บางส่วน"},
+  prof:{rivals:"คู่แข่งปานกลาง (คู่มือเฉพาะวิชาชีพ)",gap:"บางส่วน"},
+  fin:{rivals:"คู่แข่งน้อย–ปานกลาง (คู่มือ IC/ประกันเฉพาะ)",gap:"น้อย"},
+  inter:{rivals:"คู่แข่งเยอะ (สนพ.ภาษา/ต่างประเทศ)",gap:"มี"},
+  lang:{rivals:"คู่แข่งปานกลาง (สนพ.ภาษาเฉพาะ จีน/ญี่ปุ่น/เกาหลี)",gap:"น้อย"},
+  soft:{rivals:"คู่แข่งเยอะ (คอร์สออนไลน์ > หนังสือ)",gap:"บางส่วน"},
+  trend:null,
+};
+const SHOPS=[["นายอินทร์","https://www.naiin.com/search-result?title="],["SE-ED","https://www.se-ed.com/search?filter.keyword="],["B2S","https://www.b2s.co.th/search?q="],["Shopee","https://shopee.co.th/search?keyword="]];
+function marketBlock(e){
+  const m=e.market||marketByCat[e.cat];
+  if(!m) return '';
+  const gm={'มี':['gap-has','สนพ.เรา: มีแล้ว ✓'],'บางส่วน':['gap-part','สนพ.เรา: มีบางส่วน'],'น้อย':['gap-open','สนพ.เรา: ยังไม่มี/น้อย ✨ โอกาส']};
+  const g=gm[m.gap]||gm['บางส่วน'];
+  let rl='';
+  if(e.pin||e.priceza){
+    let chips='';
+    if(e.pin) chips+='<a class="shopchip pinchip" href="'+encodeURI(e.pin[1])+'" target="_blank">🏆 '+e.pin[0]+' →</a>';
+    if(e.priceza) chips+='<a class="shopchip" href="'+encodeURI(e.priceza)+'" target="_blank">🛒 เทียบราคาหลายร้าน (Priceza) →</a>';
+    rl='<div class="shoprow"><span class="srh">🛒 ดูหนังสือคู่แข่ง (ตรวจแล้วมีขายจริง):</span>'+chips+'</div>';
+  }
+  return '<div class="market"><span class="mh">🏪 ตลาด / คู่แข่ง</span>'+m.rivals+
+    '<br><span class="gapbadge '+g[0]+'">'+g[1]+'</span>'+rl+'</div>';
+}
+function cardHTML(e){
+  const c=document.createElement('div');c.className='card'+(e.isNew?' isnew':'');
+  const d=e.dates.map(x=>'<div class="dline"><span class="dlabel">'+x[0]+'</span><span class="dval '+(x[2]?'hot':'')+'">'+x[1]+'</span></div>').join('');
+  c.innerHTML=(e.isNew?'<span class="newbadge">✨ ใหม่</span>':'')+
+    '<div class="stripe '+stripeClass[e.cat]+'"></div>'+
+    '<div class="card-top"><div><div class="exam-name">'+e.name+'</div><div class="exam-org">'+e.org+'</div></div>'+
+    '<span class="tag '+tagClass[e.cat]+'">'+e.tag+'</span></div>'+
+    cdPill(e)+'<div class="dates">'+d+'</div>'+
+    (e.apps?'<div class="statrow"><div class="statbox apps"><span class="sh">👥 ผู้สมัคร/เข้าสอบ (เฉลี่ย)</span><span class="sv">'+e.apps+'</span></div><div class="statbox seats"><span class="sh">🎯 จำนวนรับ/ที่นั่ง</span><span class="sv">'+e.seats+'</span></div></div>':'')+
+    (e.prep?'<div class="prep"><span class="ph">📌 สิ่งที่ต้องใช้/ต้องรู้</span>'+e.prep+'</div>':'')+
+    (e.books?'<div class="books"><span class="bh">📚 หนังสือแนะนำ (ThinkBeyond)</span>'+e.books+' <a href="'+e.booklink+'" target="_blank">ดูหมวด →</a></div>':'')+
+    marketBlock(e)+
+    '<div class="fee">💰 '+e.fee+'</div>'+
+    '<a class="link" href="'+e.link+'" target="_blank">'+(e.cat==='trend'?'ดูแหล่งอ้างอิง →':'เว็บทางการ →')+'</a>';
+  return c;
+}
+// ===== ปฏิทินการผลิต & จังหวะวางขาย (แถบแยก) =====
+function renderProd(){
+  const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const spanM=(a,b)=>{let r=[],m=a;for(let i=0;i<12;i++){r.push(m);if(m===b)break;m=m%12+1;}return r;};
+  const mlab=(a,b)=>M[a-1]+(a===b?'':'–'+M[b-1]);
+  const D=[
+   {id:'lang',ic:'🈶',name:'ภาษาจีน/ญี่ปุ่น/เกาหลี (HSK·JLPT·TOPIK)',col:'#00b3a4',exam:[7,12],buy:[3,12],shelf:4,mkt:'L',opp:'สูง',ever:true,vol:'~60,000–120,000 คน/ปี (3 ภาษารวม)',note:'สอบหลายรอบ/ปี (JLPT ก.ค.&ธ.ค. · HSK รายเดือน · TOPIK หลายรอบ) → ดีมานด์ทั้งปี เจ้าตลาดยังน้อย = โอกาสสูงสุด ทำเป็นซีรีส์ N5–N1/HSK1–6 รีเฟรชก่อน พ.ค. และ ต.ค.'},
+   {id:'trend',ic:'📈',name:'เทรนด์ & กระแสมาแรง',col:'#ff5c9d',exam:[],buy:[1,12],shelf:3,mkt:'L',opp:'สูง',ever:false,fair:true,vol:'ตามกระแส — เล่มฮิตแตะหลักหมื่น–แสนเล่ม',note:'ไม่ผูกวันสอบ แต่ผูกคลื่นกระแส — จับสัญญาณโซเชียลล่วงหน้า 6–12 ด. แล้วปล่อยให้ตรงงานหนังสือ (มี.ค.–เม.ย./ต.ค.) เสี่ยงสูงแต่สปีด/กำไรสูงถ้าจับทัน'},
+   {id:'gov',ic:'🏛️',name:'สอบราชการ (ก.พ. ภาค ก · บรรจุ · ครูผู้ช่วย)',col:'#ff9a3d',exam:[2,3],buy:[12,3],shelf:11,mkt:'XL',opp:'กลาง',ever:true,vol:'~500,000+ คน/ปี (ก.พ. ภาค ก)',note:'ก.พ. ภาค ก คนสอบ 5 แสน+/ปี คาดเดาได้ → คู่มือแกนต้องมีสต๊อกตลอด รีเฟรชก่อน ธ.ค. · ตำแหน่งบรรจุเฉพาะกรมประกาศกะทันหัน ทำเล่ม “ภาค ก กลาง” ครอบไว้'},
+   {id:'schgen',ic:'🎒',name:'สอบเข้า ม.1/ม.4 ทั่วไป + เตรียมอุดม',col:'#5b8dff',exam:[2,3],buy:[10,3],shelf:9,mkt:'XL',opp:'กลาง',ever:false,vol:'~50,000+ คน/ปี (แข่ง 1:10+)',note:'ตลาดใหญ่สุดสายโรงเรียน สอบ ก.พ.–มี.ค. พ่อแม่ซื้อล่วงหน้าตั้งแต่เปิดเทอม → วางขายให้ทัน ก.ย. ปีก่อนสอบ เริ่มผลิต ธ.ค.–มี.ค.'},
+   {id:'tcas',ic:'📚',name:'TCAS / เกณฑ์ยื่นมหาวิทยาลัย',col:'#a855ff',exam:[12,3],buy:[5,11],shelf:5,mkt:'XL',opp:'กลาง',ever:false,vol:'~200,000–300,000 คน/วิชา/ปี',note:'พีคซื้อ 2 ช่วง: เปิดเทอม ม.6 (พ.ค.–ก.ค.) และก่อนสอบ (ต.ค.–พ.ย.) TGAT/TPAT ต้น ธ.ค., A-Level มี.ค. → วางขายก่อนเปิดเทอม พ.ค. อัปเดตเกณฑ์ทุกปีหลัง มี.ค.–เม.ย.'},
+   {id:'satit',ic:'🏫',name:'โรงเรียนสาธิต (ป.1 / ม.1 / ม.4)',col:'#f857c0',exam:[3],buy:[9,3],shelf:8,mkt:'M',opp:'สูง',ever:false,vol:'~1,000–5,000 คน/ร.ร./ปี (พรีเมียม)',note:'ตลาดวงในพรีเมียม เจ้าตลาดน้อย ราคาต่อเล่มสูง สอบราว มี.ค. พ่อแม่วางแผนยาว → วางขาย ส.ค.–ก.ย. จุดขายคือเกร็ดวงใน/แนวข้อสอบเฉพาะสาธิตแต่ละแห่ง'},
+   {id:'mil',ic:'🎖️',name:'เตรียมทหาร – ตำรวจ – จ่า – นายร้อย',col:'#7a8cff',exam:[3,4],buy:[10,3],shelf:9,mkt:'L',opp:'กลาง',ever:false,vol:'~80,000–150,000 คน/ปี (ทุกเหล่ารวม)',note:'ติวยาว ซื้อล่วงหน้าหลายเดือน สอบภาควิชาการ ~มี.ค.–เม.ย. รับสมัคร ม.ค.–ก.พ. → วางขายให้ทัน ก.ย.–ต.ค. เริ่มผลิต ธ.ค.–มี.ค.'},
+   {id:'fin',ic:'💳',name:'ใบอนุญาตการเงิน/ประกัน (IC·คปภ.·CFP·TA)',col:'#12a58c',exam:[1,12],buy:[1,12],shelf:2,mkt:'M',opp:'สูง',ever:true,vol:'~30,000–50,000 คน/ปี (IC) + คปภ. รายเดือน',note:'IC & คปภ. สอบเกือบทุกเดือน → ดีมานด์นิ่งทั้งปี เจ้าตลาดเฉพาะทางน้อย ทำคู่มือ+ชุดข้อสอบเก็งอัปเดตตามประกาศ ก.ล.ต./คปภ.'},
+   {id:'olym',ic:'🏅',name:'โอลิมปิก / สอวน. / แข่งขันวิชาการ',col:'#ffab3d',exam:[8],buy:[4,7],shelf:3,mkt:'M',opp:'สูง',ever:false,vol:'~50,000–100,000 คน/ปี (ทุกสนามรวม)',note:'ค่าย 1 สอบ ~ส.ค. สมัคร มิ.ย.–ก.ค. → วางขายให้ทัน มี.ค.–เม.ย. เริ่มผลิต มิ.ย.–ก.ย. ปีก่อน กลุ่มจริงจังยอมจ่ายเล่มเจาะลึก คู่แข่งน้อย'},
+   {id:'soe',ic:'⚡',name:'รัฐวิสาหกิจ / งานมั่นคง',col:'#3dc9d6',exam:[3,6],buy:[1,6],shelf:2,mkt:'M',opp:'สูง',ever:true,vol:'~10,000–30,000 คน/รอบรับสมัคร',note:'ประกาศรับเป็นรอบ ๆ คาดเดายาก + หน้าต่างซื้อสั้น → ต้องมีคู่มือแกนพร้อมสต๊อกตลอด (ความถนัด+ความรู้ทั่วไป+อังกฤษ) ออกรอบรีเฟรชต้นปี เจ้าตลาดยังน้อย'},
+   {id:'prof',ic:'⚕️',name:'ใบประกอบวิชาชีพ (พยาบาล·CPA·วิศวะ·ทนาย)',col:'#f857c0',exam:[1,12],buy:[1,12],shelf:2,mkt:'M',opp:'กลาง',ever:true,vol:'หลักหมื่น คน/ปี (ทุกวิชาชีพรวม)',note:'สอบเป็นรอบตามสภาวิชาชีพ (พยาบาล ~3 รอบ/ปี · CPA รายไตรมาส) ดีมานด์นิ่ง ซื้อ 2–4 ด. ก่อนรอบ ทำเล่มมาตรฐาน+อัปเดตเมื่อกฎเปลี่ยน'},
+   {id:'schsci',ic:'🔬',name:'สอบเข้า ม.4 วิทย์ (MWIT·จภ.·วมว.·KVIS)',col:'#2ee0c8',exam:[11],buy:[7,10],shelf:7,mkt:'L',opp:'กลาง',ever:false,vol:'~10,000–20,000 คน/ปี (สาย ม.4 วิทย์)',note:'สอบรอบแรก ~15 พ.ย. รับสมัคร ส.ค. → วางขายให้ทัน ก.ค. เริ่มผลิต ต.ค.–ก.พ. ปีก่อน เนื้อหาเกิน ป.6 เจาะคณิต–วิทย์เชิงลึก กลุ่มคุณภาพสูง'},
+   {id:'soft',ic:'🌱',name:'Soft Skill & คอร์สได้ใบเซอร์',col:'#8f66ff',exam:[],buy:[1,12],shelf:3,mkt:'L',opp:'กลาง',ever:false,fair:true,vol:'วัยทำงาน/นักศึกษา — ตลาดกว้างหลักล้าน',note:'ไม่ผูกสอบ ผูกของขวัญ+ตั้งเป้าปีใหม่ (ธ.ค.–ม.ค.) และงานหนังสือ (มี.ค.–เม.ย./ต.ค.) EQ·สื่อสาร·ภาวะผู้นำ·คิดวิเคราะห์ ขายวัยทำงาน/นักศึกษา'},
+   {id:'inter',ic:'🌏',name:'ยื่นคะแนนต่างประเทศ (IELTS·TOEFL·SAT·GED)',col:'#5b8dff',exam:[1,12],buy:[1,12],shelf:2,mkt:'L',opp:'ต่ำ',ever:true,vol:'ไทย ~หลักหมื่น–แสน คน/ปี',note:'สอบได้ทั้งปี ดีมานด์นิ่งแต่เจ้าตลาดเป็นสำนักพิมพ์ต่างชาติรายใหญ่ (Cambridge/ETS) แข่งตรงยาก → เล่นมุมสรุป/ติวภาษาไทยประกอบ หรือโฟกัสหมวดโอกาสสูงกว่า'},
+   {id:'dharma',ic:'☸️',name:'ธรรมศึกษา ตรี–โท–เอก (ธรรมสนามหลวง)',col:'#e0902e',exam:[11,12],buy:[7,11],shelf:6,mkt:'XL',opp:'สูง',ever:false,vol:'~1,000,000+ คน/ปี (ทั่วประเทศ)',note:'สนามล้านคน/ปี โรงเรียนจัดสอบทั้งระบบ ~พ.ย.–ธ.ค. → พีคซื้อ ก.ค.–พ.ย. วางขายให้ทัน มิ.ย. · คู่แข่งเป็น สนพ.สายพุทธ 2–3 เจ้า = โอกาสตลาดใหญ่ที่ถูกมองข้าม · เนื้อหา evergreen ขายซ้ำทุกปี'},
+  ];
+  const MKTW={XL:4,L:3,M:2,S:1},OPPW={'สูง':3,'กลาง':2,'ต่ำ':1},MKTL={XL:'ตลาดใหญ่มาก',L:'ตลาดใหญ่',M:'ตลาดกลาง',S:'ตลาดเล็ก'};
+  const prodWin=s=>[((s-9-1+120)%12)+1,((s-6-1+120)%12)+1];
+  const now=new Date(),cm=now.getMonth()+1;
+  const daysToM=m=>{const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());let t=new Date(now.getFullYear(),m-1,1);if(t<t0)t=new Date(now.getFullYear()+1,m-1,1);return Math.round((t-t0)/86400000);};
+  const dayTag=(days,ever)=>{if(ever)return{c:'#8a5fd0',txt:'หมุนเวียนทั้งปี · รอบรีเฟรชหน้า ~'+days+' วัน'};let c;if(days>=270)c='#12a58c';else if(days>=180)c='#2a9d78';else if(days>=90)c='#e08a1e';else c='#d24b6b';return{c,txt:days.toLocaleString()+' วัน'};};
+
+  let h='<div class="pc-wrap">';
+  // KEY
+  h+='<div class="pc-key"><div class="pc-big">ระยะผลิต 6–9 เดือน = ต้อง<b>ตัดสินใจล่วงหน้าเกือบ 1 ปี</b> ก่อนวันสอบ · คนซื้อคู่มือ “ก่อนสอบ” ไม่ใช่ “ตอนสมัคร” — พลาดหน้าต่างนี้ = ขายไม่ทันทั้งรอบ (รออีก 1 ปี)</div>';
+  const pushes=[
+   {c:'#5b8dff',bg:'rgba(91,141,255,.15)',t:'พีค ก.พ.–มี.ค. (ใหญ่สุด)',w:'ม.1/ม.4 · สาธิต · เตรียมอุดม · เตรียมทหาร · A-Level',f:'ผลิต <em>พ.ย.–มี.ค.</em> → วางขาย <em>ส.ค.–ก.ย.</em> → สอบ ก.พ.–มี.ค.'},
+   {c:'#12a58c',bg:'rgba(46,224,200,.15)',t:'พีค ส.ค.–พ.ย. (สายวิทย์)',w:'ม.4 วิทย์ (MWIT/จภ./วมว.) · โอลิมปิก สอวน.',f:'ผลิต <em>มิ.ย.–ต.ค.</em> ปีก่อน → วางขาย <em>มี.ค.–ก.ค.</em> → สอบ ส.ค. & พ.ย.'},
+   {c:'#ff9a3d',bg:'rgba(255,154,61,.15)',t:'กลางปี & ทั้งปี',w:'ราชการ ก.พ. · TCAS · ภาษา · การเงิน (ต่อเนื่อง)',f:'ผลิตล่วงหน้า → วางขาย <em>พ.ค. & พ.ย.</em> · กลุ่ม evergreen เติมสต๊อก/รีเฟรชได้ตลอด'},
+  ];
+  h+='<div class="pc-pushes">'+pushes.map(p=>'<div class="pc-push"><span class="pc-tag" style="background:'+p.bg+';color:'+p.c+'">'+p.t+'</span><h4>'+p.w+'</h4><div class="pc-flow">'+p.f+'</div></div>').join('')+'</div></div>';
+
+  // NOW
+  const stamp='คำนวณ ณ เดือน '+M[cm-1]+' '+(now.getFullYear()+543);
+  h+='<div class="pc-sect">⚡ ทำอะไรตอนนี้ ('+stamp+')</div>';
+  h+='<div class="pc-daylegend">⏳ สีของ “เวลาเหลือ”: <b style="color:#12a58c">เขียว ≥270 วัน</b> ทำเล่มใหม่ทันสบาย · <b style="color:#2a9d78">เขียวเข้ม 180–269</b> ยังทัน · <b style="color:#e08a1e">ส้ม 90–179</b> เร่ง/ทันแค่ปรับปรุง · <b style="color:#d24b6b">แดง &lt;90</b> ทันแค่พิมพ์ซ้ำ — เพราะผลิตเล่มใหม่ใช้ ~180–270 วัน</div>';
+  const nc=D.map(d=>{const until=(d.shelf-cm+12)%12;let label,color;if(d.ever){label='ผลิต/รีเฟรชได้ตลอด — เล็งรอบถัดไป';color='#8a5fd0';}else if(until>=6&&until<=9){label='⭐ เริ่มผลิตตอนนี้ทันพอดี';color='#12a58c';}else if(until>9||until===0){label='ยังมีเวลา — วางแผน/เขียนต้นฉบับ';color='#3a7bd0';}else if(until>=3){label='เร่งผลิต — งานควรคืบแล้ว';color='#e08a1e';}else{label='รอบนี้ทันแค่พิมพ์ซ้ำ/เติมสต๊อก';color='#d24b6b';}return{d,label,color};});
+  const ordv={'#12a58c':0,'#e08a1e':1,'#d24b6b':2,'#3a7bd0':3,'#8a5fd0':4};
+  nc.sort((a,b)=>ordv[a.color]-ordv[b.color]);
+  h+='<div class="pc-nowgrid">'+nc.map(n=>{const d=n.d,pw=prodWin(d.shelf),dt=dayTag(daysToM(d.shelf),d.ever);return '<div class="pc-nowc" style="border-left-color:'+d.col+'"><div class="pc-cat">'+d.ic+' '+d.name+'</div><div class="pc-s2" style="color:'+n.color+'">'+n.label+'</div><div class="pc-meta">'+(d.ever?'ดีมานด์ต่อเนื่องทั้งปี':'วางขายให้ทัน: <b>'+M[d.shelf-1]+'</b> · เริ่มผลิต: <b>'+mlab(pw[0],pw[1])+'</b>')+'<br>⏳ เวลาเหลือ: <b style="color:'+dt.c+'">'+dt.txt+'</b><br>👥 <b>'+d.vol+'</b><br><span class="pc-badge" style="background:'+(d.opp==='สูง'?'#12a58c':d.opp==='กลาง'?'#e0902e':'#b0b0c0')+'">โอกาส '+d.opp+'</span> <span class="pc-badge" style="background:#8a7fd0">'+MKTL[d.mkt]+'</span></div></div>';}).join('')+'</div>';
+
+  // TIMELINE
+  h+='<div class="pc-sect">🗓️ ไทม์ไลน์ทั้งปี — ผลิต → วางขาย → สอบ</div><div class="pc-tlwrap"><table class="pc-tl"><thead><tr><th class="pc-rowlbl">หมวด</th>';
+  for(let m=1;m<=12;m++){h+='<th'+([2,3,11,12].includes(m)?' class="pc-q"':'')+'>'+M[m-1]+'</th>';}
+  h+='</tr></thead><tbody>';
+  const tlOrder=[...D].sort((a,b)=>prodWin(a.shelf)[0]-prodWin(b.shelf)[0]);
+  tlOrder.forEach(d=>{const buy=d.ever?spanM(1,12):spanM(d.buy[0],d.buy[1]);const pw=prodWin(d.shelf);const prod=d.ever?[]:spanM(pw[0],pw[1]);h+='<tr><td class="pc-rowlbl">'+d.ic+' '+d.name.split('(')[0].split('/')[0].trim()+'</td>';for(let m=1;m<=12;m++){let cls='pc-c';if(prod.includes(m))cls+=' pc-prod';if(buy.includes(m))cls+=' pc-buy';if(m===cm)cls+=' pc-now';let dot='';if(d.exam.length&&(d.exam.length===2?(m===d.exam[0]||m===d.exam[1]):d.exam.includes(m)))dot='🔴';if(!d.ever&&m===d.shelf)dot='📗';h+='<td class="'+cls+'">'+(dot?'<span class="pc-dot">'+dot+'</span>':'')+'</td>';}h+='</tr>';});
+  h+='</tbody></table><div class="pc-legend"><span><i class="pc-sw pc-p"></i> ช่วงเริ่มผลิต (6–9 ด. ก่อนวางขาย)</span><span><i class="pc-sw pc-b"></i> หน้าต่างการซื้อ</span><span>📗 วางขายภายใน</span><span>🔴 เดือนสอบ</span><span style="color:#a855ff;font-weight:700">▢ เดือนนี้</span></div></div>';
+
+  // RANK
+  h+='<div class="pc-sect">🏆 ผลิตหมวดไหนก่อน (ตลาด × โอกาสของ สนพ.)</div>';
+  const reasons={lang:'สอบทั้งปี ดีมานด์นิ่ง เจ้าตลาดน้อย ทำซีรีส์ขายยาว',trend:'ตลาดใหญ่+มาร์จิ้นสูงถ้าจับกระแสทัน (เสี่ยงสูง ต้องเร็ว)',gov:'ก.พ. 5 แสน+/ปี คาดเดาได้ ทำแกนหลักขายทุกปี',schgen:'ตลาดใหญ่สุดสายโรงเรียน พ่อแม่พร้อมจ่าย',tcas:'ฐานผู้สอบมหาศาล ซื้อซ้ำหลายวิชา อัปเดตเกณฑ์ทุกปี',satit:'พรีเมียม ราคาต่อเล่มสูง คู่แข่งน้อย จุดขายวงใน',fin:'IC/คปภ. สอบทุกเดือน ดีมานด์นิ่ง เฉพาะทางน้อยเจ้า',olym:'กลุ่มจริงจังยอมจ่ายเล่มเจาะลึก คู่แข่งน้อย',soe:'โอกาสสูง แต่ประกาศไม่แน่นอน ทำแกนไว้ล่วงหน้า',mil:'ติวยาว ซื้อล่วงหน้า ตลาดมั่นคงทุกปี',schsci:'กลุ่มคุณภาพสูง แต่หน้าต่างแคบ ต้องวางขาย ก.ค.',prof:'ดีมานด์นิ่งตามสภาวิชาชีพ อัปเดตเมื่อกฎเปลี่ยน',soft:'ตลาดกว้าง ผูกงานหนังสือ/ปีใหม่ แข่งขันสูง',inter:'เจ้าตลาดต่างชาติแข็ง แข่งตรงยาก โฟกัสอื่นก่อน',dharma:'ตลาดล้านคน/ปี คู่แข่งแค่ 2–3 เจ้า evergreen ขายซ้ำ = โอกาสมองข้าม'};
+  const ranked=D.map(d=>{let s=MKTW[d.mkt]*OPPW[d.opp];if(d.id==='satit')s+=1;return{d,s};}).sort((a,b)=>b.s-a.s);
+  const sc=s=>s>=9?'#12a58c':s>=7?'#3a9bd0':s>=5?'#e0902e':'#b06bd0';
+  h+='<div class="pc-rank">'+ranked.map((r,i)=>'<div class="pc-rr"><div class="pc-no">'+(i+1)+'</div><div><div class="pc-tt">'+r.d.ic+' '+r.d.name+'</div><div class="pc-rs">'+(reasons[r.d.id]||'')+'</div></div><div class="pc-score" style="background:'+sc(r.s)+'">'+r.s+'</div></div>').join('')+'</div>';
+
+  // CARDS
+  h+='<div class="pc-sect">📚 รายละเอียดรายหมวด</div><div class="pc-cards">'+D.map(d=>{const pw=prodWin(d.shelf),dt=dayTag(daysToM(d.shelf),d.ever);const examTxt=d.exam.length?(d.exam.length===2?M[d.exam[0]-1]+' & '+M[d.exam[1]-1]:M[d.exam[0]-1]):'ตามรอบ/ทั้งปี';const buyTxt=d.ever?'ต่อเนื่องทั้งปี':mlab(d.buy[0],d.buy[1]);const shelfTxt=d.ever?'มีสต๊อกตลอด':M[d.shelf-1];const prodTxt=d.ever?'ผลิต/รีเฟรชได้ตลอด':mlab(pw[0],pw[1]);const opCol=d.opp==='สูง'?'#12a58c':d.opp==='กลาง'?'#e0902e':'#9aa';return '<div class="pc-cc" style="border-top-color:'+d.col+'"><h4>'+d.ic+' '+d.name+'</h4><div class="pc-pills"><span class="pc-pl pc-m">'+MKTL[d.mkt]+'</span><span class="pc-pl pc-o" style="color:'+opCol+'">โอกาส '+d.opp+'</span>'+(d.ever?'<span class="pc-pl">ขายได้ทั้งปี</span>':'')+(d.fair?'<span class="pc-pl">ผูกงานหนังสือ</span>':'')+'</div><div class="pc-rl"><span class="pc-k">👥 ตลาดผู้ซื้อ</span><span class="pc-v" style="color:#c23a6b">'+d.vol+'</span></div><div class="pc-rl"><span class="pc-k">🔴 เดือนสอบ</span><span class="pc-v" style="color:#c23a6b">'+examTxt+'</span></div><div class="pc-rl"><span class="pc-k">🟡 หน้าต่างซื้อ</span><span class="pc-v">'+buyTxt+'</span></div><div class="pc-rl"><span class="pc-k">📗 วางขายภายใน</span><span class="pc-v" style="color:#12a58c">'+shelfTxt+'</span></div><div class="pc-rl"><span class="pc-k">🏭 เริ่มผลิต</span><span class="pc-v" style="color:#3a7bd0">'+prodTxt+'</span></div><div class="pc-rl"><span class="pc-k">⏳ เวลาเหลือ</span><span class="pc-v" style="color:'+dt.c+'">'+dt.txt+(d.ever?'':' <span style="font-weight:400;color:#9385b8;font-size:11px">ถึงกำหนดวางขาย</span>')+'</span></div><div class="pc-nt">'+d.note+'</div></div>';}).join('')+'</div>';
+
+  // FAIRS + FOOT
+  h+='<div class="pc-sect">🎪 หมุดวางขายสำคัญ — งานหนังสือ</div><div class="pc-fairs"><div class="pc-fair"><h4>สัปดาห์หนังสือแห่งชาติ</h4><p>ปลาย มี.ค.–ต้น เม.ย. · เปิดตัวเล่มใหม่ที่ดีที่สุดของครึ่งปีแรก ตรงพีคสอบเข้าโรงเรียน/สาธิต/เตรียมอุดม — เล่มต้อง<b>เสร็จก่อน มี.ค.</b></p></div><div class="pc-fair"><h4>มหกรรมหนังสือระดับชาติ</h4><p>ต.ค. · เปิดตัวครึ่งปีหลัง ดันกลุ่มเทรนด์/soft skill + คู่มือรอบสอบต้นปีถัดไป — เล่มต้อง<b>เสร็จก่อน ก.ย.</b></p></div><div class="pc-fair"><h4>เปิดเทอม พ.ค. & ปีใหม่ ธ.ค.–ม.ค.</h4><p>พ.ค. = ม.6 เริ่มเตรียม TCAS (ดันคู่มือมหาลัย/ภาษา) · ธ.ค.–ม.ค. = ของขวัญ & ตั้งเป้าปีใหม่ (ดัน soft skill/พัฒนาตัวเอง/การเงิน)</p></div></div>';
+  h+='<div class="pc-foot">วิธีคำนวณ: ดึงวันสอบจริง/คาดการณ์จากการ์ดใน ExamRadar → กำหนดหน้าต่างการซื้อตามพฤติกรรมผู้ซื้อรายหมวด → “วางขายภายใน” = ต้นหน้าต่างซื้อ → “เริ่มผลิต/เวลาเหลือ” = ถอยหลัง 6–9 เดือน (~180–270 วัน) · คะแนนลำดับ = ขนาดตลาด (XL4·L3·M2) × โอกาสของ สนพ. (สูง3·กลาง2·ต่ำ1) โดยสาธิตบวกแต้มพรีเมียม · วันสอบบางหมวดเป็นค่าคาดการณ์ ควรยืนยันปฏิทินทางการก่อนล็อกแผนพิมพ์</div>';
+  h+='</div>';
+  return h;
+}
+function render(filter){
+  area.innerHTML='';
+  if(filter==='prod'){ area.innerHTML=renderProd(); return; }
+  if(filter==='new'){
+    const items=exams.filter(e=>e.isNew);
+    const gt=document.createElement('div');gt.className='group-title';gt.textContent='✨ เพิ่งเปิด / มาใหม่ล่าสุด';
+    area.appendChild(gt);
+    items.forEach(e=>area.appendChild(cardHTML(e)));
+    return;
+  }
+  if(filter==='gap'){
+    const gapOf=e=>((e.market||marketByCat[e.cat])||{}).gap;
+    const intro=document.createElement('div');intro.className='note';
+    intro.innerHTML='💡 <b>ช่องว่างตลาด — หมวด/หนังสือที่สำนักพิมพ์เรายังไม่มีหรือมีน้อย</b> รวมไว้ที่เดียวเพื่อวางแผนทำเล่มใหม่ · เรียงจากโอกาสสูงสุดก่อน · การ์ดที่มี 🔗 กดดูหนังสือคู่แข่งในตลาดได้';
+    area.appendChild(intro);
+    [['น้อย','🌸 สนพ.เรายังไม่มี / มีน้อย — ควรทำก่อน (โอกาสสูง)'],['บางส่วน','🟠 มีบางส่วน — เสริมไลน์ได้']].forEach(t=>{
+      const items=exams.filter(e=>e.cat!=='trend'&&gapOf(e)===t[0]);
+      if(!items.length) return;
+      const gt=document.createElement('div');gt.className='group-title';gt.textContent=t[1]+' ('+items.length+')';
+      area.appendChild(gt);
+      items.forEach(e=>area.appendChild(cardHTML(e)));
+    });
+    return;
+  }
+  let groups;
+  if(filter==='all') groups=['trend','school','satit','olym','th','uni','mil','gov','soe','prof','fin','inter','lang','soft'];
+  else if(filter==='civil') groups=['gov','mil','soe'];
+  else groups=[filter];
+  groups.forEach(g=>{
+    const items=exams.filter(e=>e.cat===g);
+    if(!items.length)return;
+    const gt=document.createElement('div');gt.className='group-title';gt.textContent=groupNames[g];
+    area.appendChild(gt);
+    items.forEach(e=>area.appendChild(cardHTML(e)));
+  });
+}
+let curTab='all';
+document.querySelectorAll('.chip').forEach(ch=>{
+  ch.addEventListener('click',()=>{
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    ch.classList.add('active');curTab=ch.dataset.f;
+    const qb=document.getElementById('q');if(qb){qb.value='';document.getElementById('clearq').style.display='none';document.getElementById('suggest').style.display='none';}
+    render(curTab);
+  });
+});
+// ===== กราฟหมวดยอดนิยม (ดีมานด์โดยประมาณ อ้างอิงผู้สมัคร/ขนาดตลาด) =====
+const popData=[
+  {cat:'gov',    name:'🏛️ ราชการ',            score:100},
+  {cat:'school', name:'🎒 สอบเข้าโรงเรียนเด็ก', score:96},
+  {cat:'th',     name:'📚 สอบเข้ามหาวิทยาลัย',   score:93},
+  {cat:'mil',    name:'🎖️ เตรียมทหาร-ตำรวจ',    score:85},
+  {cat:'soe',    name:'⚡ รัฐวิสาหกิจ',          score:80},
+  {cat:'inter',  name:'🌏 ต่างประเทศ',          score:72},
+  {cat:'fin',    name:'💳 การเงิน/ประกัน',       score:66},
+  {cat:'lang',   name:'🈶 ภาษาต่างประเทศ',       score:61},
+  {cat:'prof',   name:'⚕️ วิชาชีพ/ใบประกอบ',    score:56},
+  {cat:'satit',  name:'🏫 โรงเรียนสาธิต',        score:52},
+  {cat:'olym',   name:'🏅 โอลิมปิก/แข่งขัน',     score:46},
+  {cat:'soft',   name:'🌱 Soft Skill',          score:40},
+];
+function renderPop(){
+  const el=document.getElementById('popchart');
+  const max=Math.max.apply(null,popData.map(d=>d.score));
+  el.innerHTML='<h3>🔥 หมวดยอดนิยม — ดีมานด์โดยประมาณ</h3>'+
+    '<div class="sub">อ้างอิงจำนวนผู้สมัคร/ขนาดตลาดโดยประมาณ (ดัชนีเทียบกัน) · แตะแถบเพื่อดูหมวดนั้น</div>'+
+    popData.map(d=>'<div class="poprow" data-cat="'+d.cat+'"><span class="plabel">'+d.name+'</span>'+
+      '<span class="poptrack"><span class="popbar" style="background:var(--'+d.cat+')" data-w="'+Math.round(d.score/max*100)+'"></span></span>'+
+      '<span class="popval">'+d.score+'</span></div>').join('');
+  el.querySelectorAll('.poprow').forEach(r=>r.addEventListener('click',()=>{
+    const c=r.dataset.cat, chip=document.querySelector('.chip[data-f="'+c+'"]');
+    if(chip){document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');render(c);
+      document.getElementById('cardArea').scrollIntoView({behavior:'smooth',block:'start'});}
+  }));
+  setTimeout(()=>{el.querySelectorAll('.popbar').forEach(b=>{b.style.width=b.dataset.w+'%';});},120);
+}
+
+// ===== ข่าวใหม่ล่าสุด (แถบไฮไลต์หน้าแรก) =====
+const newsData=[
+  {t:"🔴 TCAS70 รอบ 1 Portfolio หลายมหาลัยปิดรับกลางเดือนนี้! ศิลปากร 8 ก.ย. · มทส. 14 ก.ย. · นเรศวร/บูรพา — รีบยื่นแฟ้ม",cat:"uni",d:"8 ก.ย. 69"},
+  {t:"🏛️ ก.พ. ภาค ก แบบกระดาษ 2569 ประกาศผล ~15 ก.ย. นี้ — เตรียมเช็กรายชื่อผู้สอบผ่าน",cat:"civil",d:"8 ก.ย. 69"},
+  {t:"🆕 ราชการเปิดใหม่ ก.ย.: กรมการขนส่งทางบก 24 อัตรา + หลายกรมทยอยเปิดสอบบรรจุ (ติดตามรอบใหม่)",cat:"civil",d:"8 ก.ย. 69"},
+  {t:"📚 เทรนด์หนังสือ: Gen Z ดันตลาดแตะ ~2 หมื่นล้าน · Romantasy/BookTok ยังนำ + Dark Romance & Slow Burn มาแรงปี 2026",cat:"trend",d:"8 ก.ย. 69"},
+  {t:"👮 นักเรียนนายสิบตำรวจ (นสต.) 69 ~6,000 อัตรา + ตำรวจปราบปราม 7,550 — สนามใหญ่สุดสายเครื่องแบบ",cat:"civil",d:"8 ก.ย. 69"},
+  {t:"🔬 ร.ร.วิทย์ ม.4 (จภ./วมว./MWIT) ปิดรับแล้ว — โฟกัสสอบรอบแรก 15 พ.ย. · 📅 TCAS70 สอบ TGAT ต้น ก.พ. 70",cat:"school",d:"8 ก.ย. 69"},
+];
+function renderNews(){
+  const el=document.getElementById('newsfeed');
+  if(!newsData.length){el.style.display='none';return;}
+  el.innerHTML='<h3>📢 ข่าวใหม่ล่าสุด <span class="live">LIVE</span></h3>'+
+   newsData.map(n=>'<div class="newsitem" data-cat="'+n.cat+'"><span class="nt">'+n.t+'</span><span class="nd">'+n.d+'</span></div>').join('');
+  el.querySelectorAll('.newsitem').forEach(r=>r.addEventListener('click',()=>{
+    const c=r.dataset.cat,chip=document.querySelector('.chip[data-f="'+c+'"]');
+    if(chip){document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));chip.classList.add('active');render(c);
+      document.getElementById('cardArea').scrollIntoView({behavior:'smooth',block:'start'});}
+  }));
+}
+
+renderSpotlight();
+renderStats();
+renderPop();
+renderNews();
+// ===== ค้นหาในหน้าเว็บ (ค้นข้ามทุกฟิลด์ + คำแนะนำ + คำค้นตัวอย่าง) =====
+(function(){
+  const qEl=document.getElementById('q'), sug=document.getElementById('suggest'),
+        clearq=document.getElementById('clearq'), exWrap=document.getElementById('examples');
+  const norm=s=>(s==null?'':''+s).toLowerCase().replace(/[\s.\-\/·,()]/g,'');
+  const escH=s=>(''+s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const idx=exams.map(e=>({e, text:norm([e.name,e.org,e.tag,e.cat,groupNames[e.cat],e.prep,e.apps,e.books,e.keyLabel,(e.dates||[]).map(d=>d[0]+' '+d[1]).join(' ')].join(' '))}));
+  function find(q){
+    const toks=q.split(/\s+/).map(norm).filter(Boolean);
+    if(!toks.length) return [];
+    return idx.filter(it=>toks.every(t=>it.text.includes(t))).map(it=>it.e);
+  }
+  function hl(name,q){
+    const t=(q.trim().split(/\s+/)[0]||''); if(!t) return escH(name);
+    const i=name.toLowerCase().indexOf(t.toLowerCase());
+    if(i<0) return escH(name);
+    return escH(name.slice(0,i))+'<b>'+escH(name.slice(i,i+t.length))+'</b>'+escH(name.slice(i+t.length));
+  }
+  function results(q){
+    area.innerHTML='';
+    const items=find(q);
+    const head=document.createElement('div');head.className='group-title';
+    head.innerHTML='🔍 ผลการค้นหา “'+escH(q)+'” — พบ '+items.length+' รายการ';
+    area.appendChild(head);
+    if(!items.length){
+      const nt=document.createElement('div');nt.className='note';
+      nt.innerHTML='ไม่พบรายการที่ตรงกับ “'+escH(q)+'” · ลองพิมพ์คำสั้นลง หรือแตะคำค้นตัวอย่าง เช่น '+EX.slice(0,6).map(x=>'<b>'+x+'</b>').join(' · ');
+      area.appendChild(nt);return;
+    }
+    items.forEach(e=>area.appendChild(cardHTML(e)));
+  }
+  function suggest(q){
+    const items=find(q).slice(0,7);
+    if(!items.length){sug.style.display='none';return;}
+    sug.innerHTML=items.map(e=>'<div class="sug-item" data-n="'+encodeURIComponent(e.name)+'">🔎 <span>'+hl(e.name,q)+'</span><span class="sug-cat">'+groupNames[e.cat].replace(/^\S+\s/,'')+'</span></div>').join('');
+    sug.style.display='block';
+    sug.querySelectorAll('.sug-item').forEach(it=>it.addEventListener('mousedown',ev=>{
+      ev.preventDefault();
+      qEl.value=decodeURIComponent(it.dataset.n);
+      sug.style.display='none';clearq.style.display='block';
+      results(qEl.value.trim());
+      document.getElementById('cardArea').scrollIntoView({behavior:'smooth',block:'start'});
+    }));
+  }
+  function run(){
+    const q=qEl.value.trim();
+    clearq.style.display=q?'block':'none';
+    if(!q){sug.style.display='none';render(curTab);return;}
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    suggest(q);results(q);
+  }
+  qEl.addEventListener('input',run);
+  qEl.addEventListener('focus',()=>{if(qEl.value.trim())suggest(qEl.value.trim());});
+  qEl.addEventListener('blur',()=>setTimeout(()=>{sug.style.display='none';},160));
+  qEl.addEventListener('keydown',e=>{if(e.key==='Escape'){qEl.value='';run();qEl.blur();}});
+  clearq.addEventListener('click',()=>{qEl.value='';run();qEl.focus();});
+  // คำค้นตัวอย่าง
+  const EX=['IMSO','ก.พ.','พยาบาล','TOEIC','สาธิต','TCAS','ครูผู้ช่วย','นายสิบตำรวจ','เนติบัณฑิต','IELTS','HSK','เตรียมทหาร','CFA','โอลิมปิก','เภสัช','ประกันภัย'];
+  EX.forEach(x=>{const c=document.createElement('span');c.className='exchip';c.textContent=x;
+    c.addEventListener('click',()=>{qEl.value=x;qEl.focus();run();document.getElementById('cardArea').scrollIntoView({behavior:'smooth',block:'start'});});
+    exWrap.appendChild(c);});
+})();
+
+render('all');
+</script>
+</body>
+</html>
